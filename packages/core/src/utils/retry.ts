@@ -6,6 +6,8 @@ export interface RetryOptions {
   maxDelayMs?: number;
   backoffMultiplier?: number;
   timeoutMs?: number;
+  /** Return false to stop retrying and rethrow the original error. Default: always retry. */
+  shouldRetry?: (error: Error) => boolean;
 }
 
 export class TimeoutError extends Error {
@@ -36,6 +38,7 @@ export async function fetchWithRetry<T>(
     maxDelayMs = 10000,
     backoffMultiplier = 2,
     timeoutMs = 10000,
+    shouldRetry,
   } = options;
 
   let lastError: Error | null = null;
@@ -50,6 +53,11 @@ export async function fetchWithRetry<T>(
       return result;
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
+
+      // Non-retryable errors are rethrown as-is, not wrapped in RetryError
+      if (shouldRetry && !shouldRetry(lastError)) {
+        throw lastError;
+      }
 
       // Don't retry on timeout for the last attempt
       if (attempt === maxAttempts - 1) {

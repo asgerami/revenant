@@ -1,0 +1,693 @@
+{
+  "source": {
+    "package": "module-replacements",
+    "version": "3.4.0"
+  },
+  "packages": [
+    "request",
+    "node-fetch",
+    "moment",
+    "read-pkg",
+    "portal-vue",
+    "bcrypt",
+    "object-assign",
+    "left-pad",
+    "es6-shim",
+    "is-number"
+  ],
+  "manifests": {
+    "preferred": {
+      "mappings": {
+        "request": {
+          "type": "module",
+          "moduleName": "request",
+          "replacements": [
+            "fetch",
+            "ofetch",
+            "ky"
+          ],
+          "url": {
+            "type": "e18e",
+            "id": "fetch"
+          }
+        },
+        "node-fetch": {
+          "type": "module",
+          "moduleName": "node-fetch",
+          "replacements": [
+            "fetch",
+            "ofetch",
+            "ky"
+          ],
+          "url": {
+            "type": "e18e",
+            "id": "fetch"
+          }
+        },
+        "moment": {
+          "type": "module",
+          "moduleName": "moment",
+          "replacements": [
+            "day.js",
+            "date-fns",
+            "luxon",
+            "Date",
+            "Temporal"
+          ],
+          "url": {
+            "type": "e18e",
+            "id": "moment"
+          }
+        },
+        "read-pkg": {
+          "type": "module",
+          "moduleName": "read-pkg",
+          "replacements": [
+            "pkg-types",
+            "node:fs"
+          ],
+          "url": {
+            "type": "e18e",
+            "id": "read-pkg"
+          }
+        },
+        "portal-vue": {
+          "type": "module",
+          "moduleName": "portal-vue",
+          "replacements": [
+            "Teleport"
+          ],
+          "url": {
+            "type": "e18e",
+            "id": "portal-vue"
+          }
+        },
+        "bcrypt": {
+          "type": "module",
+          "moduleName": "bcrypt",
+          "replacements": [
+            "bcryptjs",
+            "node:crypto",
+            "crypto",
+            "Bun.CryptoHasher"
+          ],
+          "url": {
+            "type": "e18e",
+            "id": "bcrypt"
+          }
+        }
+      },
+      "replacements": {
+        "fetch": {
+          "id": "fetch",
+          "type": "native",
+          "webFeatureId": {
+            "featureId": "fetch",
+            "compatKey": "api.fetch"
+          },
+          "url": {
+            "type": "mdn",
+            "id": "Web/API/Fetch_API"
+          },
+          "engines": [
+            {
+              "engine": "chrome",
+              "minVersion": "42"
+            },
+            {
+              "engine": "chrome_android",
+              "minVersion": "42"
+            },
+            {
+              "engine": "edge",
+              "minVersion": "14"
+            },
+            {
+              "engine": "firefox",
+              "minVersion": "39"
+            },
+            {
+              "engine": "firefox_android",
+              "minVersion": "39"
+            },
+            {
+              "engine": "safari",
+              "minVersion": "10.1"
+            },
+            {
+              "engine": "safari_ios",
+              "minVersion": "10.3"
+            },
+            {
+              "engine": "bun",
+              "minVersion": "1.0.0"
+            },
+            {
+              "engine": "deno",
+              "minVersion": "1.0"
+            },
+            {
+              "engine": "nodejs",
+              "minVersion": "18.0.0"
+            },
+            {
+              "engine": "oculus",
+              "minVersion": "5.0"
+            },
+            {
+              "engine": "opera",
+              "minVersion": "29"
+            },
+            {
+              "engine": "opera_android",
+              "minVersion": "29"
+            },
+            {
+              "engine": "samsunginternet_android",
+              "minVersion": "4.0"
+            },
+            {
+              "engine": "webview_android",
+              "minVersion": "42"
+            },
+            {
+              "engine": "webview_ios",
+              "minVersion": "10.3"
+            }
+          ]
+        },
+        "ofetch": {
+          "id": "ofetch",
+          "type": "documented",
+          "replacementModule": "ofetch"
+        },
+        "ky": {
+          "id": "ky",
+          "type": "documented",
+          "replacementModule": "ky"
+        },
+        "day.js": {
+          "id": "day.js",
+          "type": "documented",
+          "replacementModule": "day.js"
+        },
+        "date-fns": {
+          "id": "date-fns",
+          "type": "documented",
+          "replacementModule": "date-fns"
+        },
+        "luxon": {
+          "id": "luxon",
+          "type": "documented",
+          "replacementModule": "luxon"
+        },
+        "Date": {
+          "id": "Date",
+          "type": "native",
+          "webFeatureId": {
+            "featureId": "date",
+            "compatKey": "javascript.builtins.Date"
+          },
+          "url": {
+            "type": "mdn",
+            "id": "Web/JavaScript/Reference/Global_Objects/Date"
+          },
+          "engines": [
+            {
+              "engine": "chrome",
+              "minVersion": "1"
+            },
+            {
+              "engine": "chrome_android",
+              "minVersion": "18"
+            },
+            {
+              "engine": "edge",
+              "minVersion": "12"
+            },
+            {
+              "engine": "firefox",
+              "minVersion": "1"
+            },
+            {
+              "engine": "firefox_android",
+              "minVersion": "4"
+            },
+            {
+              "engine": "safari",
+              "minVersion": "1"
+            },
+            {
+              "engine": "safari_ios",
+              "minVersion": "1"
+            },
+            {
+              "engine": "bun",
+              "minVersion": "1.0.0"
+            },
+            {
+              "engine": "deno",
+              "minVersion": "1.0"
+            },
+            {
+              "engine": "ie",
+              "minVersion": "3"
+            },
+            {
+              "engine": "nodejs",
+              "minVersion": "0.10.0"
+            },
+            {
+              "engine": "oculus",
+              "minVersion": "5.0"
+            },
+            {
+              "engine": "opera",
+              "minVersion": "3"
+            },
+            {
+              "engine": "opera_android",
+              "minVersion": "10.1"
+            },
+            {
+              "engine": "samsunginternet_android",
+              "minVersion": "1.0"
+            },
+            {
+              "engine": "webview_android",
+              "minVersion": "4.4"
+            },
+            {
+              "engine": "webview_ios",
+              "minVersion": "1"
+            }
+          ]
+        },
+        "Temporal": {
+          "id": "Temporal",
+          "type": "native",
+          "webFeatureId": {
+            "featureId": "temporal",
+            "compatKey": "javascript.builtins.Temporal"
+          },
+          "url": {
+            "type": "mdn",
+            "id": "Web/JavaScript/Reference/Global_Objects/Temporal"
+          },
+          "engines": [
+            {
+              "engine": "chrome",
+              "minVersion": "144"
+            },
+            {
+              "engine": "chrome_android",
+              "minVersion": "144"
+            },
+            {
+              "engine": "edge",
+              "minVersion": "144"
+            },
+            {
+              "engine": "firefox",
+              "minVersion": "139"
+            },
+            {
+              "engine": "firefox_android",
+              "minVersion": "139"
+            },
+            {
+              "engine": "deno",
+              "minVersion": "2.7"
+            },
+            {
+              "engine": "opera",
+              "minVersion": "128"
+            },
+            {
+              "engine": "opera_android",
+              "minVersion": "95"
+            },
+            {
+              "engine": "safari",
+              "minVersion": "preview"
+            },
+            {
+              "engine": "webview_android",
+              "minVersion": "144"
+            }
+          ]
+        },
+        "pkg-types": {
+          "id": "pkg-types",
+          "type": "documented",
+          "replacementModule": "pkg-types"
+        },
+        "node:fs": {
+          "id": "node:fs",
+          "type": "documented",
+          "replacementModule": "node:fs",
+          "url": {
+            "type": "node",
+            "id": "api/fs.html"
+          }
+        },
+        "Teleport": {
+          "id": "Teleport",
+          "type": "documented",
+          "replacementModule": "Teleport"
+        },
+        "bcryptjs": {
+          "id": "bcryptjs",
+          "type": "documented",
+          "replacementModule": "bcryptjs"
+        },
+        "node:crypto": {
+          "id": "node:crypto",
+          "type": "native",
+          "nodeFeatureId": {
+            "moduleName": "node:crypto"
+          },
+          "url": {
+            "type": "node",
+            "id": "api/crypto.html"
+          },
+          "engines": [
+            {
+              "engine": "cloudflare",
+              "minVersion": "0.0.1"
+            },
+            {
+              "engine": "netlify",
+              "minVersion": "0.0.1"
+            },
+            {
+              "engine": "nodejs",
+              "minVersion": "0.3.6"
+            }
+          ]
+        },
+        "crypto": {
+          "id": "crypto",
+          "type": "native",
+          "webFeatureId": {
+            "featureId": "web-cryptography",
+            "compatKey": "api.crypto"
+          },
+          "url": {
+            "type": "mdn",
+            "id": "Web/API/Web_Crypto_API"
+          },
+          "engines": [
+            {
+              "engine": "chrome",
+              "minVersion": "37"
+            },
+            {
+              "engine": "chrome_android",
+              "minVersion": "37"
+            },
+            {
+              "engine": "edge",
+              "minVersion": "12"
+            },
+            {
+              "engine": "firefox",
+              "minVersion": "1"
+            },
+            {
+              "engine": "firefox_android",
+              "minVersion": "4"
+            },
+            {
+              "engine": "safari",
+              "minVersion": "5"
+            },
+            {
+              "engine": "safari_ios",
+              "minVersion": "5"
+            },
+            {
+              "engine": "bun",
+              "minVersion": "1.0.0"
+            },
+            {
+              "engine": "deno",
+              "minVersion": "1.0"
+            },
+            {
+              "engine": "ie",
+              "minVersion": "11"
+            },
+            {
+              "engine": "nodejs",
+              "minVersion": "19.0.0"
+            },
+            {
+              "engine": "oculus",
+              "minVersion": "5.0"
+            },
+            {
+              "engine": "opera",
+              "minVersion": "24"
+            },
+            {
+              "engine": "opera_android",
+              "minVersion": "24"
+            },
+            {
+              "engine": "samsunginternet_android",
+              "minVersion": "3.0"
+            },
+            {
+              "engine": "webview_android",
+              "minVersion": "37"
+            },
+            {
+              "engine": "webview_ios",
+              "minVersion": "5"
+            }
+          ]
+        },
+        "Bun.CryptoHasher": {
+          "id": "Bun.CryptoHasher",
+          "type": "native",
+          "url": "https://bun.com/docs/runtime/hashing",
+          "engines": [
+            {
+              "engine": "bun",
+              "minVersion": "1.0.0"
+            }
+          ]
+        }
+      }
+    },
+    "native": {
+      "mappings": {
+        "object-assign": {
+          "type": "module",
+          "moduleName": "object-assign",
+          "replacements": [
+            "Object.assign"
+          ]
+        },
+        "left-pad": {
+          "type": "module",
+          "moduleName": "left-pad",
+          "replacements": [
+            "String.prototype.padStart"
+          ]
+        },
+        "es6-shim": {
+          "type": "module",
+          "moduleName": "es6-shim",
+          "replacements": [
+            "es6-shim"
+          ]
+        }
+      },
+      "replacements": {
+        "Object.assign": {
+          "id": "Object.assign",
+          "type": "native",
+          "description": "`Object.assign`, or if deep clones are needed, use `structuredClone`",
+          "url": {
+            "type": "mdn",
+            "id": "Web/JavaScript/Reference/Global_Objects/Object/assign"
+          },
+          "webFeatureId": {
+            "featureId": "object-object",
+            "compatKey": "javascript.builtins.Object.assign"
+          },
+          "engines": [
+            {
+              "engine": "chrome",
+              "minVersion": "45"
+            },
+            {
+              "engine": "chrome_android",
+              "minVersion": "45"
+            },
+            {
+              "engine": "edge",
+              "minVersion": "12"
+            },
+            {
+              "engine": "firefox",
+              "minVersion": "34"
+            },
+            {
+              "engine": "firefox_android",
+              "minVersion": "34"
+            },
+            {
+              "engine": "safari",
+              "minVersion": "9"
+            },
+            {
+              "engine": "safari_ios",
+              "minVersion": "9"
+            },
+            {
+              "engine": "bun",
+              "minVersion": "1.0.0"
+            },
+            {
+              "engine": "deno",
+              "minVersion": "1.0"
+            },
+            {
+              "engine": "nodejs",
+              "minVersion": "4.0.0"
+            },
+            {
+              "engine": "oculus",
+              "minVersion": "5.0"
+            },
+            {
+              "engine": "opera",
+              "minVersion": "32"
+            },
+            {
+              "engine": "opera_android",
+              "minVersion": "32"
+            },
+            {
+              "engine": "samsunginternet_android",
+              "minVersion": "5.0"
+            },
+            {
+              "engine": "webview_android",
+              "minVersion": "45"
+            },
+            {
+              "engine": "webview_ios",
+              "minVersion": "9"
+            }
+          ]
+        },
+        "String.prototype.padStart": {
+          "id": "String.prototype.padStart",
+          "type": "native",
+          "url": {
+            "type": "mdn",
+            "id": "Web/JavaScript/Reference/Global_Objects/String/padStart"
+          },
+          "webFeatureId": {
+            "featureId": "string-pad",
+            "compatKey": "javascript.builtins.String.padStart"
+          },
+          "engines": [
+            {
+              "engine": "chrome",
+              "minVersion": "57"
+            },
+            {
+              "engine": "chrome_android",
+              "minVersion": "57"
+            },
+            {
+              "engine": "edge",
+              "minVersion": "15"
+            },
+            {
+              "engine": "firefox",
+              "minVersion": "48"
+            },
+            {
+              "engine": "firefox_android",
+              "minVersion": "48"
+            },
+            {
+              "engine": "safari",
+              "minVersion": "10"
+            },
+            {
+              "engine": "safari_ios",
+              "minVersion": "10"
+            },
+            {
+              "engine": "bun",
+              "minVersion": "1.0.0"
+            },
+            {
+              "engine": "deno",
+              "minVersion": "1.0"
+            },
+            {
+              "engine": "nodejs",
+              "minVersion": "8.0.0"
+            },
+            {
+              "engine": "oculus",
+              "minVersion": "5.0"
+            },
+            {
+              "engine": "opera",
+              "minVersion": "44"
+            },
+            {
+              "engine": "opera_android",
+              "minVersion": "43"
+            },
+            {
+              "engine": "samsunginternet_android",
+              "minVersion": "7.0"
+            },
+            {
+              "engine": "webview_android",
+              "minVersion": "57"
+            },
+            {
+              "engine": "webview_ios",
+              "minVersion": "10"
+            }
+          ]
+        },
+        "es6-shim": {
+          "id": "es6-shim",
+          "type": "removal",
+          "description": "Every modern environment has support for ES6/ES2015 APIs."
+        }
+      }
+    },
+    "microUtilities": {
+      "mappings": {
+        "is-number": {
+          "type": "module",
+          "moduleName": "is-number",
+          "replacements": [
+            "snippet::is-number"
+          ]
+        }
+      },
+      "replacements": {
+        "snippet::is-number": {
+          "id": "snippet::is-number",
+          "type": "simple",
+          "description": "You can use `typeof` to check if a value is a number.",
+          "example": "typeof value === \"number\""
+        }
+      }
+    }
+  }
+}

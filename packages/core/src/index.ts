@@ -3,3 +3,4 @@ export * from './types.js';
 export * from './cache.js';
 export * from './sources/index.js';
 export * from './lockfile/index.js';
+export * from './classifier/index.js';

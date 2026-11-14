@@ -45,6 +45,31 @@
  * - `subjectVulnsArb`       0..6 of `subjectVulnArb`.
  * - `fixedVersionKind(v)`   `'null' | 'parseable' | 'unparseable'` for a vulnerability.
  *
+ * Fetcher scenarios (Candidate_Fetcher behavior for resolution properties):
+ * - `ScenarioLookup`        `CandidateLookup | { status: 'missing' }`. `missing` means the
+ *                           fetcher's map has no key for that name.
+ * - `FetcherMode`           `'map' | 'throw' | 'reject'`.
+ * - `FetcherScenario`       `{ mode, lookups, errorMessage }`. `lookups` has one entry per
+ *                           `NAME_POOL` name. `errorMessage` is the message of the error
+ *                           thrown or rejected in `throw` / `reject` mode.
+ * - `fetcherScenarioArb(now)`  a scenario whose `found` signals have dates relative to
+ *                           `now` (built with `signalsArb(now)`) and `name` equal to the
+ *                           looked-up name. Pass the subject's `now` so candidates are
+ *                           classified at the same time as the subject, e.g.
+ *                           `eligibleSubjectArb.chain((s) => fetcherScenarioArb(s.now).map((f) => ({ s, f })))`.
+ *                           Kinds are weighted found 4, not-found 1, error 1, missing 1;
+ *                           modes map 6, throw 1, reject 1. `found` signals are biased:
+ *                           2/5 forced DEAD or ZOMBIE (deprecated or archived), 2/5 forced
+ *                           not DEAD or ZOMBIE (no deprecation, repo `ok` or `unknown`),
+ *                           1/5 unconstrained `signalsArb(now)`.
+ * - `scenarioLookup(scenario, name)`  the `ScenarioLookup` for a name (`missing` for names
+ *                           outside `NAME_POOL`).
+ * - `RecordingFetcher`, `fakeFetcher(scenario)`  a `CandidateFetcher` that records a copy
+ *                           of each `lookup` call's names, in order, in `calls`. `map` mode
+ *                           resolves to a map with the requested names that are not
+ *                           `missing`; `throw` mode throws synchronously; `reject` mode
+ *                           returns a rejected promise.
+ *
  * DYING subjects come from two paths (an unfixed vulnerability, or vulnerabilities
  * with a stale commit), so the upgrade prescription is reachable with and without
  * `unfixed` entries. Deprecation messages appear only on DEAD and ZOMBIE subjects,
@@ -52,7 +77,7 @@
  */
 import fc from 'fast-check';
 import { classify, STALE_DAYS, ZOMBIE_DOWNLOADS } from '../classifier/index.js';
-import { DAY_MS, signalsAndNowArb, vulnArb } from '../classifier/arbitraries.js';
+import { DAY_MS, signalsAndNowArb, signalsArb, vulnArb } from '../classifier/arbitraries.js';
 import {
   E18E_PACKAGE_NAME_POOL,
   E18E_REPLACEMENT_ID_POOL,
@@ -64,6 +89,7 @@ import type { LifecycleState, PackageSignals } from '../types.js';
 import { parseSemver } from '../utils/semver.js';
 import { invalidSemverStringArb, semverStringArb } from '../utils/semver.arbitraries.js';
 import { DEPRECATION_PHRASES } from './deprecation-parser.js';
+import type { CandidateFetcher, CandidateLookup } from './resolve.js';
 
 type Vuln = PackageSignals['vulns'][number];
 type RepoStatus = PackageSignals['repoStatus'];
@@ -571,3 +597,138 @@ export const eligibleSubjectArb: fc.Arbitrary<Subject> = makeSubjectArb({ states
 
 /** Always ALIVE or DORMANT. */
 export const healthySubjectArb: fc.Arbitrary<Subject> = makeSubjectArb({ states: HEALTHY_STATES });
+
+// ---------------------------------------------------------------------------
+// Fetcher scenarios
+// ---------------------------------------------------------------------------
+
+/** A Candidate_Fetcher answer for one name; `missing` means the map has no key for it. */
+export type ScenarioLookup = CandidateLookup | { status: 'missing' };
+
+/** How the fake fetcher answers: a map, a synchronous throw, or a rejected promise. */
+export type FetcherMode = 'map' | 'throw' | 'reject';
+
+export interface FetcherScenario {
+  mode: FetcherMode;
+  /** One entry per `NAME_POOL` name. Used only in `map` mode. */
+  lookups: Readonly<Record<string, ScenarioLookup>>;
+  /** Message of the error thrown (`throw`) or rejected (`reject`). */
+  errorMessage: string;
+}
+
+const fetcherErrorMessageArb: fc.Arbitrary<string> = fc.oneof(
+  {
+    weight: 3,
+    arbitrary: fc.constantFrom(
+      'npm registry returned 500 Internal Server Error',
+      'Request timed out after 10000ms',
+      'no latest version',
+      'fetch failed'
+    ),
+  },
+  { weight: 1, arbitrary: fc.string({ minLength: 1, maxLength: 40 }) }
+);
+
+/** Signals forced DEAD or ZOMBIE: deprecated, archived, or both. */
+function deadFoundSignalsArb(now: Date): fc.Arbitrary<PackageSignals> {
+  return fc
+    .tuple(
+      signalsArb(now),
+      fc.constantFrom('deprecated' as const, 'archived' as const, 'both' as const),
+      fc.string({ minLength: 1, maxLength: 80 })
+    )
+    .map(([s, cause, message]) => ({
+      ...s,
+      deprecatedMessage: cause === 'archived' ? s.deprecatedMessage : message,
+      repoStatus: cause === 'deprecated' ? s.repoStatus : 'archived',
+    }));
+}
+
+/** Signals forced not DEAD or ZOMBIE: no deprecation and repo `ok` or `unknown`. */
+function liveFoundSignalsArb(now: Date): fc.Arbitrary<PackageSignals> {
+  return fc
+    .tuple(signalsArb(now), fc.constantFrom<RepoStatus>('ok', 'unknown'))
+    .map(([s, repoStatus]) => ({ ...s, deprecatedMessage: null, repoStatus }));
+}
+
+function foundLookupArb(name: string, now: Date): fc.Arbitrary<ScenarioLookup> {
+  return fc
+    .oneof(
+      { weight: 2, arbitrary: deadFoundSignalsArb(now) },
+      { weight: 2, arbitrary: liveFoundSignalsArb(now) },
+      { weight: 1, arbitrary: signalsArb(now) }
+    )
+    .map((signals): ScenarioLookup => ({ status: 'found', signals: { ...signals, name } }));
+}
+
+function scenarioLookupArb(name: string, now: Date): fc.Arbitrary<ScenarioLookup> {
+  return fc.oneof(
+    { weight: 4, arbitrary: foundLookupArb(name, now) },
+    { weight: 1, arbitrary: fc.constant<ScenarioLookup>({ status: 'not-found' }) },
+    {
+      weight: 1,
+      arbitrary: fetcherErrorMessageArb.map(
+        (message): ScenarioLookup => ({ status: 'error', message })
+      ),
+    },
+    { weight: 1, arbitrary: fc.constant<ScenarioLookup>({ status: 'missing' }) }
+  );
+}
+
+const fetcherModeArb: fc.Arbitrary<FetcherMode> = fc.oneof(
+  { weight: 6, arbitrary: fc.constant('map' as const) },
+  { weight: 1, arbitrary: fc.constant('throw' as const) },
+  { weight: 1, arbitrary: fc.constant('reject' as const) }
+);
+
+/**
+ * A fetcher scenario for candidates classified at `now`. Pass the subject's
+ * `now` so subject and candidates share one evaluation time.
+ */
+export function fetcherScenarioArb(now: Date): fc.Arbitrary<FetcherScenario> {
+  return fc
+    .record({
+      mode: fetcherModeArb,
+      lookups: fc.tuple(...NAME_POOL.map((name) => scenarioLookupArb(name, now))),
+      errorMessage: fetcherErrorMessageArb,
+    })
+    .map(({ mode, lookups, errorMessage }) => ({
+      mode,
+      lookups: Object.fromEntries(NAME_POOL.map((name, i) => [name, lookups[i]])) as Record<
+        string,
+        ScenarioLookup
+      >,
+      errorMessage,
+    }));
+}
+
+/** The scenario's answer for `name`; `missing` for names outside `NAME_POOL`. */
+export function scenarioLookup(scenario: FetcherScenario, name: string): ScenarioLookup {
+  return Object.prototype.hasOwnProperty.call(scenario.lookups, name)
+    ? (scenario.lookups[name] as ScenarioLookup)
+    : { status: 'missing' };
+}
+
+/** A `CandidateFetcher` that records a copy of each call's names, in call order. */
+export interface RecordingFetcher extends CandidateFetcher {
+  readonly calls: readonly (readonly string[])[];
+}
+
+/** A fake `CandidateFetcher` that answers per `scenario` and records its calls. */
+export function fakeFetcher(scenario: FetcherScenario): RecordingFetcher {
+  const calls: string[][] = [];
+  return {
+    calls,
+    lookup(names: readonly string[]): Promise<ReadonlyMap<string, CandidateLookup>> {
+      calls.push([...names]);
+      if (scenario.mode === 'throw') throw new Error(scenario.errorMessage);
+      if (scenario.mode === 'reject') return Promise.reject(new Error(scenario.errorMessage));
+      const result = new Map<string, CandidateLookup>();
+      for (const name of names) {
+        const lookup = scenarioLookup(scenario, name);
+        if (lookup.status !== 'missing') result.set(name, lookup);
+      }
+      return Promise.resolve(result);
+    },
+  };
+}

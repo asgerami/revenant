@@ -20,8 +20,13 @@ import {
   subjectArb,
   subjectVulnArb,
   unparseableFixedVersionArb,
+  fakeFetcher,
+  fetcherScenarioArb,
+  scenarioLookup,
+  type FetcherScenario,
   type Subject,
 } from './arbitraries.js';
+import { nowArb } from '../classifier/arbitraries.js';
 import { parseDeprecationMessage } from './deprecation-parser.js';
 import { ELIGIBLE_STATES, planPrescriptions } from './plan.js';
 import { parseSemver } from '../utils/semver.js';
@@ -130,5 +135,78 @@ describe('prescriber arbitraries', () => {
   it('fixed version generators match parseSemver', () => {
     for (const v of sample(parseableFixedVersionArb)) expect(parseSemver(v)).not.toBeNull();
     for (const v of sample(unparseableFixedVersionArb)) expect(parseSemver(v)).toBeNull();
+  });
+});
+
+describe('prescriber fetcher scenarios', () => {
+  const scenarios = sample(
+    nowArb.chain((now) => fetcherScenarioArb(now).map((scenario) => ({ now, scenario })))
+  );
+
+  it('every mode and every lookup kind appears', () => {
+    const modes = { map: 0, throw: 0, reject: 0 };
+    const kinds = { found: 0, 'not-found': 0, error: 0, missing: 0 };
+    for (const { scenario } of scenarios) {
+      modes[scenario.mode] += 1;
+      expect(Object.keys(scenario.lookups)).toEqual([...NAME_POOL]);
+      for (const name of NAME_POOL) kinds[scenarioLookup(scenario, name).status] += 1;
+    }
+    for (const n of Object.values(modes)) expect(n).toBeGreaterThan(0);
+    for (const n of Object.values(kinds)) expect(n).toBeGreaterThan(0);
+  });
+
+  it('found signals carry the looked-up name and are both DEAD/ZOMBIE and not', () => {
+    let dead = 0;
+    let found = 0;
+    for (const { now, scenario } of scenarios) {
+      for (const name of NAME_POOL) {
+        const lookup = scenarioLookup(scenario, name);
+        if (lookup.status !== 'found') continue;
+        found += 1;
+        expect(lookup.signals.name).toBe(name);
+        expect(lookup.signals.fetchedAt.getTime()).toBe(now.getTime());
+        const state = classify(lookup.signals, now).state;
+        if (state === 'DEAD' || state === 'ZOMBIE') dead += 1;
+      }
+    }
+    expect(dead / found).toBeGreaterThan(0.3);
+    expect(dead / found).toBeLessThan(0.7);
+  });
+
+  function scenarioWithMode(mode: FetcherScenario['mode']): FetcherScenario {
+    const hit = scenarios.find(({ scenario }) => scenario.mode === mode);
+    if (hit === undefined) throw new Error(`no ${mode} scenario in the sample`);
+    return hit.scenario;
+  }
+
+  it('map mode answers the requested non-missing names and records a copy of each call', async () => {
+    const scenario = scenarioWithMode('map');
+    const fetcher = fakeFetcher(scenario);
+    const names = ['ky', 'not-in-pool', ...NAME_POOL];
+    const result = await fetcher.lookup(names);
+    names.push('mutated-after-call');
+    await fetcher.lookup(['ofetch']);
+
+    expect(fetcher.calls).toEqual([['ky', 'not-in-pool', ...NAME_POOL], ['ofetch']]);
+    expect(result.has('not-in-pool')).toBe(false);
+    for (const name of NAME_POOL) {
+      const expected = scenarioLookup(scenario, name);
+      if (expected.status === 'missing') expect(result.has(name)).toBe(false);
+      else expect(result.get(name)).toEqual(expected);
+    }
+  });
+
+  it('throw mode throws synchronously and reject mode returns a rejected promise', async () => {
+    const throwing = scenarioWithMode('throw');
+    const thrower = fakeFetcher(throwing);
+    expect(() => thrower.lookup(['ky'])).toThrow(throwing.errorMessage);
+    expect(thrower.calls).toEqual([['ky']]);
+
+    const rejecting = scenarioWithMode('reject');
+    const rejecter = fakeFetcher(rejecting);
+    const pending = rejecter.lookup(['ky', 'luxon']);
+    expect(pending).toBeInstanceOf(Promise);
+    await expect(pending).rejects.toThrow(rejecting.errorMessage);
+    expect(rejecter.calls).toEqual([['ky', 'luxon']]);
   });
 });

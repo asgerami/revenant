@@ -1,12 +1,15 @@
 // Feature: prescriber, Property 9: Deprecation parser finds an embedded name
 /**
- * For any valid npm name `n` that is not a stopword and differs from the own
- * name, any phrase from DEPRECATION_PHRASES in any letter case, any wrapping
+ * For any valid npm name `n` that is not a stopword, differs from the own
+ * name, does not end in `.`, and, when unwrapped, does not start with `www.`,
+ * any phrase from DEPRECATION_PHRASES in any letter case, any wrapping
  * (none, backticks, single quotes, double quotes), any optional version suffix,
  * any optional trailing punctuation, and filler text drawn from words that
  * contain no phrase, negation, or URL, the message
  * `filler + p + " " + wrap(n + suffix) + punct + filler` parses to a list
- * containing `n`.
+ * containing `n`. Names ending in `.` and unwrapped names starting with `www.`
+ * are excluded because Requirement 4.3 strips a trailing `.` as punctuation and
+ * Requirement 4.9 skips text that starts with `www.` as a URL.
  *
  * **Validates: Requirements 4.1, 4.2, 4.3, 4.4**
  */
@@ -109,7 +112,11 @@ const caseArb = fc
     gapPhrase: whitespaceArb,
     gapAfter: whitespaceArb,
   })
-  .filter((c) => c.name.toLowerCase() !== c.ownName.toLowerCase());
+  .filter((c) => c.name.toLowerCase() !== c.ownName.toLowerCase())
+  // Requirement 4.3: a trailing `.` is stripped as punctuation.
+  .filter((c) => !c.name.endsWith('.'))
+  // Requirement 4.9: unwrapped text starting with `www.` is skipped as a URL.
+  .filter((c) => c.wrap !== '' || !c.name.toLowerCase().startsWith('www.'));
 
 type CaseValue = typeof caseArb extends fc.Arbitrary<infer T> ? T : never;
 

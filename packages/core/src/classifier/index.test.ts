@@ -372,3 +372,62 @@ describe('classify', () => {
     expect(JSON.stringify(baseSignals)).toBe(JSON.stringify(signalsCopy));
   });
 });
+
+describe('epitaph', () => {
+  const now = new Date('2024-01-01T00:00:00Z');
+  const recentDate = new Date('2023-06-01T00:00:00Z');
+
+  const baseSignals: PackageSignals = {
+    name: 'test-package',
+    resolvedVersion: '1.0.0',
+    deprecatedMessage: null,
+    lastPublishAt: recentDate,
+    repoUrl: 'https://github.com/test/package',
+    repoStatus: 'ok',
+    lastCommitAt: recentDate,
+    weeklyDownloads: 1000,
+    vulns: [],
+    e18e: null,
+    fetchedAt: now,
+  };
+
+  it('uses "Deprecated" for a blank deprecation message', () => {
+    const verdict = classify({ ...baseSignals, deprecatedMessage: ' \n\t ' }, now);
+    expect(verdict.epitaph).toBe('Deprecated');
+  });
+
+  it('collapses line breaks and whitespace runs in the deprecation message', () => {
+    const verdict = classify({ ...baseSignals, deprecatedMessage: 'a\n  b' }, now);
+    expect(verdict.epitaph).toBe('a b');
+  });
+
+  it('cuts a long deprecation message at 50 chars with no space before "..."', () => {
+    const message = 'a'.repeat(49) + ' ' + 'b'.repeat(10); // 60 chars, char 50 is a space
+    const verdict = classify({ ...baseSignals, deprecatedMessage: message }, now);
+    expect(verdict.epitaph).toBe('a'.repeat(49) + '...');
+  });
+
+  it('says "Repository vanished" for a DEAD package with a missing repo and no dates', () => {
+    const verdict = classify(
+      { ...baseSignals, repoStatus: 'missing', lastPublishAt: null, lastCommitAt: null },
+      now
+    );
+    expect(verdict.state).toBe('DEAD');
+    expect(verdict.epitaph).toBe('Repository vanished');
+  });
+
+  it('says "Repository disabled" for a DEAD package with a disabled repo', () => {
+    const verdict = classify({ ...baseSignals, repoStatus: 'disabled' }, now);
+    expect(verdict.state).toBe('DEAD');
+    expect(verdict.epitaph).toBe('Repository disabled');
+  });
+
+  it('keeps "Dead but heavily used" for a ZOMBIE with a disabled repo', () => {
+    const verdict = classify(
+      { ...baseSignals, repoStatus: 'disabled', weeklyDownloads: ZOMBIE_DOWNLOADS },
+      now
+    );
+    expect(verdict.state).toBe('ZOMBIE');
+    expect(verdict.epitaph).toBe('Dead but heavily used');
+  });
+});

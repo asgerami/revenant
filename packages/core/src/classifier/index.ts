@@ -280,14 +280,28 @@ export function generateEpitaph(
       const years = Math.floor(days / 365.25);
       return `Deprecated ${years} ${years === 1 ? 'year' : 'years'} ago`;
     }
-    // Use first 50 chars of deprecation message
-    const msg = signals.deprecatedMessage;
-    return msg.length > 50 ? msg.substring(0, 50) + '...' : msg;
+    // Collapse all whitespace (line breaks included) so the epitaph stays on one line.
+    const msg = signals.deprecatedMessage.replace(/\s+/g, ' ').trim();
+    if (msg === '') {
+      return 'Deprecated';
+    }
+    // Use first 50 chars of the normalized deprecation message
+    return msg.length > 50 ? msg.substring(0, 50).trimEnd() + '...' : msg;
   }
 
   // Priority 2: Archived
   if (signals.repoStatus === 'archived') {
     return 'Archived repository';
+  }
+
+  // Priority 2b: Repository gone (DEAD only; a ZOMBIE keeps its own epitaph path)
+  if (state === 'DEAD') {
+    if (signals.repoStatus === 'disabled') {
+      return 'Repository disabled';
+    }
+    if (signals.repoStatus === 'missing') {
+      return 'Repository vanished';
+    }
   }
 
   // Priority 3: Critical unfixed vulnerabilities

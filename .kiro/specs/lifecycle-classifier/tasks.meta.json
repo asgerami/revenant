@@ -1,0 +1,389 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for determinism (Property 1)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794585137917
+    },
+    "4.3 Write property test for monotonic risk (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794592854950
+    },
+    "2.5 Write property test for DORMANT implies zero vulnerabilities (Property 6)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794592877143
+    },
+    "4.2 Write property test for monotonic staleness (Property 3)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794592882273
+    },
+    "2.3 Write property test for deprecated/archived never ALIVE/DORMANT (Property 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794592894298
+    },
+    "2.4 Write property test for ZOMBIE implies DEAD conditions (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794633043645
+    },
+    "4.4 Write property test for score is integer in valid range (Property 7)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794632792159
+    },
+    "6.2 Write property test for every verdict has reasons (Property 8)": {
+      "status": "passed",
+      "lastRunTimestamp": 1794633240704
+    }
+  },
+  "executionHistory": {
+    "2.1 Implement `classifyState` function with priority-ordered rules": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267551
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583313516
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584183357
+      }
+    ],
+    "3. Checkpoint - Verify state classification tests pass": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267619
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584209882
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584262687
+      }
+    ],
+    "4.1 Implement `calculateScore` function with penalty system": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267682
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584271981
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584279574
+      }
+    ],
+    "5. Checkpoint - Verify score calculation tests pass": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267741
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584287052
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584294295
+      }
+    ],
+    "6.1 Implement `generateReasons` function": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267825
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584301211
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584310856
+      }
+    ],
+    "7.1 Implement `generateEpitaph` function": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267881
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584319725
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584327495
+      }
+    ],
+    "8.1 Implement `classify` function orchestrating the pipeline": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267931
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584334605
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584342846
+      }
+    ],
+    "9. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794583267974
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584351186
+      },
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584387783
+      }
+    ],
+    "2. Implement state classification logic": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584183408
+      }
+    ],
+    "4. Implement score calculation logic": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584279607
+      }
+    ],
+    "6. Implement reason generation logic": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584310906
+      }
+    ],
+    "7. Implement epitaph generation logic": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584327527
+      }
+    ],
+    "8. Implement main classify function and wire components": [
+      {
+        "executionId": "6346cb28-64b4-4abe-90d8-467359503431",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584342900
+      }
+    ],
+    "2.2 Write property test for determinism (Property 1)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584728880
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584839366
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592692482
+      }
+    ],
+    "2.3 Write property test for deprecated/archived never ALIVE/DORMANT (Property 2)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584729142
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592692551
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632685323
+      }
+    ],
+    "2.4 Write property test for ZOMBIE implies DEAD conditions (Property 5)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584729497
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592693068
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632687602
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632903217
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794633071375
+      }
+    ],
+    "2.5 Write property test for DORMANT implies zero vulnerabilities (Property 6)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584729812
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592694073
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632685498
+      }
+    ],
+    "4.2 Write property test for monotonic staleness (Property 3)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584729891
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592694898
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632685627
+      }
+    ],
+    "4.3 Write property test for monotonic risk (Property 4)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584730282
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592695753
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632685704
+      }
+    ],
+    "4.4 Write property test for score is integer in valid range (Property 7)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584731113
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632696360
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632857398
+      }
+    ],
+    "6.2 Write property test for every verdict has reasons (Property 8)": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584732259
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632697085
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794632858398
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794633072037
+      },
+      {
+        "executionId": "f4d9a759-d36d-4bf3-a63e-1e509d22dc1a",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794633276593
+      }
+    ],
+    "1.1 Write unit tests for helper functions": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584792327
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794584839255
+      },
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592692297
+      }
+    ],
+    "1. Create classifier module structure and constants": [
+      {
+        "executionId": "1e83a8f8-a13b-4e82-877c-d36d971038cf",
+        "chatSessionId": "sess_20f9d7b8-209d-40fa-a3b6-12e2995b5969",
+        "timestamp": 1794592692410
+      }
+    ]
+  }
+}

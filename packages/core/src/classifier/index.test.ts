@@ -163,6 +163,40 @@ describe('classifyState', () => {
     });
   });
 
+  describe('null lastPublishAt (treated as infinitely old)', () => {
+    it('should classify as DEAD when repo is missing and publish date is null', () => {
+      const signals: PackageSignals = {
+        ...baseSignals,
+        repoStatus: 'missing',
+        lastPublishAt: null,
+      };
+      expect(classifyState(signals, now)).toBe('DEAD');
+      expect(classify(signals, now).reasons).toContain('No publish date on record');
+    });
+
+    it('should classify as ZOMBIE when repo is missing, publish date is null, and downloads are high', () => {
+      const signals: PackageSignals = {
+        ...baseSignals,
+        repoStatus: 'missing',
+        lastPublishAt: null,
+        weeklyDownloads: 100_000,
+      };
+      expect(classifyState(signals, now)).toBe('ZOMBIE');
+    });
+
+    it('should classify as DORMANT when repo is ok, publish date is null, commits are stale, and no vulns', () => {
+      const signals: PackageSignals = {
+        ...baseSignals,
+        repoStatus: 'ok',
+        lastPublishAt: null,
+        lastCommitAt: new Date(now.getTime() - (STALE_DAYS + 1) * 86_400_000),
+        vulns: [],
+      };
+      expect(classifyState(signals, now)).toBe('DORMANT');
+      expect(classify(signals, now).reasons).toContain('No publish date on record');
+    });
+  });
+
   describe('ALIVE classification', () => {
     it('should classify as ALIVE when package is healthy and active', () => {
       const signals: PackageSignals = {

@@ -17,6 +17,18 @@ const STALENESS_START_YEARS = 1;
 const STALENESS_END_YEARS = 5;
 
 /**
+ * Publish staleness for state rules. A null lastPublishAt counts as stale
+ * (Requirement 5.1). `isStale` itself keeps null → false, which is what the
+ * commit-age rules rely on (Requirement 5.2).
+ */
+function isPublishStale(signals: PackageSignals, now: Date): boolean {
+  return (
+    signals.lastPublishAt === null ||
+    isStale(signals.lastPublishAt, now, STALE_DAYS)
+  );
+}
+
+/**
  * Classify a package's lifecycle state based on signals.
  * Evaluates rules in priority order: DEAD → ZOMBIE → DYING → DORMANT → ALIVE
  *
@@ -28,6 +40,9 @@ export function classifyState(
   signals: PackageSignals,
   now: Date
 ): LifecycleState {
+  // Requirement 5.1: a null lastPublishAt is treated as infinitely old.
+  const publishStale = isPublishStale(signals, now);
+
   // Rule 1: DEAD
   // - deprecatedMessage is set, OR
   // - repoStatus is archived/disabled, OR
@@ -36,8 +51,7 @@ export function classifyState(
     signals.deprecatedMessage !== null ||
     signals.repoStatus === 'archived' ||
     signals.repoStatus === 'disabled' ||
-    (signals.repoStatus === 'missing' &&
-      isStale(signals.lastPublishAt, now, STALE_DAYS));
+    (signals.repoStatus === 'missing' && publishStale);
 
   // Rule 2: ZOMBIE
   // - Meets DEAD criteria AND high downloads
@@ -64,11 +78,10 @@ export function classifyState(
   // - Both publish and commit dates are stale AND
   // - No vulnerabilities AND
   // - Not DEAD or ZOMBIE
-  const stalePublish = isStale(signals.lastPublishAt, now, STALE_DAYS);
   const staleCommit = isStale(signals.lastCommitAt, now, STALE_DAYS);
   const noVulns = signals.vulns.length === 0;
 
-  if (stalePublish && staleCommit && noVulns) {
+  if (publishStale && staleCommit && noVulns) {
     return 'DORMANT';
   }
 
@@ -213,6 +226,18 @@ export function generateReasons(
     reasons.push(
       `Not published in ${years} ${years === 1 ? 'year' : 'years'}`
     );
+  }
+
+  // A null publish date counts as stale (Requirement 5.1). Name it only when it
+  // drives the state: DEAD/ZOMBIE via the missing-repo rule, or DORMANT.
+  if (signals.lastPublishAt === null) {
+    const drivesMissingRepoDeath =
+      signals.repoStatus === 'missing' &&
+      signals.deprecatedMessage === null &&
+      (state === 'DEAD' || state === 'ZOMBIE');
+    if (drivesMissingRepoDeath || state === 'DORMANT') {
+      reasons.push('No publish date on record');
+    }
   }
 
   // High downloads (ZOMBIE)

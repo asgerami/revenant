@@ -30,6 +30,25 @@ export interface NpmLatestMetadata {
       };
 }
 
+/**
+ * The npm registry answered HTTP 404: the package does not exist.
+ * Distinct from network or server failures, which surface as RetryError.
+ */
+export class NpmNotFoundError extends Error {
+  readonly packageName: string;
+
+  constructor(packageName: string) {
+    super(`npm package not found: ${packageName}`);
+    this.name = 'NpmNotFoundError';
+    this.packageName = packageName;
+  }
+}
+
+/** A 404 is final, so it is never retried. */
+const NPM_RETRY_OPTIONS = {
+  shouldRetry: (error: Error) => !(error instanceof NpmNotFoundError),
+};
+
 const metadataCache = new MemoryCache<NpmPackageMetadata>();
 const latestCache = new MemoryCache<NpmLatestMetadata>();
 
@@ -48,6 +67,10 @@ export async function fetchNpmMetadata(
       },
     });
 
+    if (response.status === 404) {
+      throw new NpmNotFoundError(packageName);
+    }
+
     if (!response.ok) {
       throw new Error(
         `npm registry returned ${response.status} for ${packageName}`
@@ -55,7 +78,7 @@ export async function fetchNpmMetadata(
     }
 
     return (await response.json()) as NpmPackageMetadata;
-  });
+  }, NPM_RETRY_OPTIONS);
 
   metadataCache.set(cacheKey, result);
   return result;
@@ -72,6 +95,10 @@ export async function fetchNpmLatest(
     const url = `https://registry.npmjs.org/${encodeURIComponent(packageName)}/latest`;
     const response = await fetch(url);
 
+    if (response.status === 404) {
+      throw new NpmNotFoundError(packageName);
+    }
+
     if (!response.ok) {
       throw new Error(
         `npm registry returned ${response.status} for ${packageName}/latest`
@@ -79,7 +106,7 @@ export async function fetchNpmLatest(
     }
 
     return (await response.json()) as NpmLatestMetadata;
-  });
+  }, NPM_RETRY_OPTIONS);
 
   latestCache.set(cacheKey, result);
   return result;

@@ -1,13 +1,13 @@
 // Aggregated source fetching and parsing
 
 import type { PackageSignals } from '../types.js';
-import { fetchNpmMetadata, fetchNpmLatest } from './npm/fetcher.js';
+import { fetchNpmMetadata, fetchNpmLatest, clearNpmCache } from './npm/fetcher.js';
 import { combineNpmSignals } from './npm/parser.js';
-import { fetchNpmDownloadsBulk } from './npm-downloads/fetcher.js';
+import { fetchNpmDownloadsBulk, clearDownloadsCache } from './npm-downloads/fetcher.js';
 import { parseDownloads } from './npm-downloads/parser.js';
-import { fetchGitHubRepos } from './github/fetcher.js';
+import { fetchGitHubRepos, clearGitHubCache } from './github/fetcher.js';
 import { parseGitHubRepo } from './github/parser.js';
-import { fetchOSVVulnerabilitiesBatch } from './osv/fetcher.js';
+import { fetchOSVVulnerabilitiesBatch, clearOSVCache } from './osv/fetcher.js';
 import { parseOSVVulnerabilities } from './osv/parser.js';
 import { loadE18eIndex } from './e18e/fetcher.js';
 import { lookupE18e } from './e18e/parser.js';
@@ -118,17 +118,9 @@ export async function fetchPackageSignalsBatch(
 }
 
 // Re-export cache clearing functions
-export { clearNpmCache } from './npm/fetcher.js';
-export { clearDownloadsCache } from './npm-downloads/fetcher.js';
-export { clearGitHubCache } from './github/fetcher.js';
-export { clearOSVCache } from './osv/fetcher.js';
+export { clearNpmCache, clearDownloadsCache, clearGitHubCache, clearOSVCache };
 
 export function clearAllCaches(): void {
-  const { clearNpmCache } = require('./npm/fetcher.js');
-  const { clearDownloadsCache } = require('./npm-downloads/fetcher.js');
-  const { clearGitHubCache } = require('./github/fetcher.js');
-  const { clearOSVCache } = require('./osv/fetcher.js');
-
   clearNpmCache();
   clearDownloadsCache();
   clearGitHubCache();

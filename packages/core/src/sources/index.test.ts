@@ -2,6 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  clearAllCaches,
   clearDownloadsCache,
   clearGitHubCache,
   clearNpmCache,
@@ -115,5 +116,29 @@ describe('fetchPackageSignals', () => {
     const urls = fetchMock.mock.calls.map(([input]) => urlOf(input as string | URL | Request));
     expect(urls).toContain('https://api.osv.dev/v1/querybatch');
     expect(urls).toContain('https://api.osv.dev/v1/vulns/GHSA-p8p7-x288-28g6');
+  });
+});
+
+describe('clearAllCaches', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    clearCaches();
+  });
+
+  it('runs under ESM without throwing', () => {
+    expect(() => clearAllCaches()).not.toThrow();
+  });
+
+  it('empties the source caches so the next fetch hits the network again', async () => {
+    clearCaches();
+    const fetchMock = vi.fn(async (input: string | URL | Request) => routeToFixture(input));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await fetchPackageSignals('request', '2.88.2', { githubToken: 'test-token' });
+    const firstRun = fetchMock.mock.calls.length;
+    clearAllCaches();
+    await fetchPackageSignals('request', '2.88.2', { githubToken: 'test-token' });
+
+    expect(fetchMock.mock.calls.length).toBe(firstRun * 2);
   });
 });

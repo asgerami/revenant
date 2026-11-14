@@ -2,6 +2,7 @@
 
 import { MemoryCache } from '../../cache.js';
 import { fetchWithRetry } from '../../utils/retry.js';
+import { parseDownloadsResponse } from './parser.js';
 
 export interface NpmDownloadsResponse {
   downloads: number;
@@ -16,7 +17,7 @@ export interface NpmBulkDownloadsResponse {
     start: string;
     end: string;
     package: string;
-  };
+  } | null;
 }
 
 const downloadsCache = new MemoryCache<number>();
@@ -111,13 +112,12 @@ async function fetchBulkChunk(packageNames: string[]): Promise<Map<string, numbe
         throw new Error(`npm downloads API returned ${response.status}`);
       }
 
-      return (await response.json()) as NpmBulkDownloadsResponse;
+      return (await response.json()) as unknown;
     });
 
-    // Process bulk response
-    for (const name of uncached) {
-      const data = bulkData[name];
-      const downloads = data?.downloads ?? 0;
+    // A one-name chunk gets the single-package shape; the parser handles both
+    const parsed = parseDownloadsResponse(bulkData, uncached);
+    for (const [name, downloads] of parsed) {
       results.set(name, downloads);
       downloadsCache.set(`npm-downloads:${name}`, downloads);
     }

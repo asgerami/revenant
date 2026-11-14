@@ -105,7 +105,7 @@ describe('fetchPackageSignals', () => {
     expect(signals.deprecatedMessage).toBe(
       'request has been deprecated, see https://github.com/request/request/issues/3142'
     );
-    expect(typeof signals.weeklyDownloads).toBe('number');
+    expect(signals.weeklyDownloads).toBe(13611429);
     expect(signals.repoUrl).toContain('github.com/request/request');
     expect(signals.repoStatus).toBe('ok');
     expect(signals.lastCommitAt).toEqual(new Date('2024-08-14T00:09:41Z'));

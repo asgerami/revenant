@@ -8,7 +8,8 @@
  * - `nowArb`              evaluation timestamp in [2020-01-01, 2030-01-01], never an invalid Date.
  * - `severityArb`         every vulnerability severity.
  * - `repoStatusArb`       every `repoStatus` value.
- * - `vulnArb`             one vulnerability entry, any severity, either `hasFix` value.
+ * - `vulnArb`             one vulnerability entry, any severity, either `hasFix` value;
+ *                         `fixedVersion` is non-null only when `hasFix` is true.
  * - `vulnsArb`            0..6 vulnerabilities.
  * - `ageMsArb`            an age in ms (positive = in the past), biased toward rule boundaries.
  * - `relativeDateArb(now)` `Date | null` built from `ageMsArb` relative to `now`.
@@ -57,16 +58,27 @@ export const repoStatusArb: fc.Arbitrary<RepoStatus> = fc.constantFrom<RepoStatu
   'unknown'
 );
 
-/** A single vulnerability with any severity and either `hasFix` value. */
-export const vulnArb: fc.Arbitrary<Vuln> = fc.record({
-  id: fc.oneof(
-    fc.integer({ min: 1, max: 0xfffff }).map((n) => `GHSA-${n.toString(36)}`),
-    fc.integer({ min: 1, max: 99_999 }).map((n) => `CVE-2023-${n}`),
-    fc.string({ minLength: 1, maxLength: 24 })
-  ),
-  severity: severityArb,
-  hasFix: fc.boolean(),
-});
+/** A plain `MAJOR.MINOR.PATCH` string used as a vulnerability's fixed version. */
+const fixedVersionStringArb: fc.Arbitrary<string> = fc
+  .tuple(fc.nat(30), fc.nat(30), fc.nat(30))
+  .map(([major, minor, patch]) => `${major}.${minor}.${patch}`);
+
+/**
+ * A single vulnerability with any severity and either `hasFix` value.
+ * `fixedVersion` is non-null only when `hasFix` is true (parser invariant).
+ */
+export const vulnArb: fc.Arbitrary<Vuln> = fc
+  .record({
+    id: fc.oneof(
+      fc.integer({ min: 1, max: 0xfffff }).map((n) => `GHSA-${n.toString(36)}`),
+      fc.integer({ min: 1, max: 99_999 }).map((n) => `CVE-2023-${n}`),
+      fc.string({ minLength: 1, maxLength: 24 })
+    ),
+    severity: severityArb,
+    hasFix: fc.boolean(),
+    fixedVersion: fc.option(fixedVersionStringArb, { nil: null }),
+  })
+  .map((v) => (v.hasFix ? v : { ...v, fixedVersion: null }));
 
 /** Between 0 and 6 vulnerabilities. */
 export const vulnsArb: fc.Arbitrary<Vuln[]> = fc.array(vulnArb, {

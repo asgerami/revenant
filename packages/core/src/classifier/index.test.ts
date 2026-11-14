@@ -100,7 +100,7 @@ describe('classifyState', () => {
       const signals: PackageSignals = {
         ...baseSignals,
         vulns: [
-          { id: 'VULN-001', severity: 'HIGH', hasFix: false },
+          { id: 'VULN-001', severity: 'HIGH', hasFix: false, fixedVersion: null },
         ],
       };
       expect(classifyState(signals, now)).toBe('DYING');
@@ -111,7 +111,7 @@ describe('classifyState', () => {
         ...baseSignals,
         lastCommitAt: staleDate,
         vulns: [
-          { id: 'VULN-001', severity: 'MODERATE', hasFix: true },
+          { id: 'VULN-001', severity: 'MODERATE', hasFix: true, fixedVersion: '9.9.9' },
         ],
       };
       expect(classifyState(signals, now)).toBe('DYING');
@@ -122,7 +122,7 @@ describe('classifyState', () => {
         ...baseSignals,
         lastCommitAt: recentDate,
         vulns: [
-          { id: 'VULN-001', severity: 'MODERATE', hasFix: true },
+          { id: 'VULN-001', severity: 'MODERATE', hasFix: true, fixedVersion: '9.9.9' },
         ],
       };
       expect(classifyState(signals, now)).not.toBe('DYING');
@@ -146,7 +146,7 @@ describe('classifyState', () => {
         lastPublishAt: staleDate,
         lastCommitAt: staleDate,
         vulns: [
-          { id: 'VULN-001', severity: 'LOW', hasFix: true },
+          { id: 'VULN-001', severity: 'LOW', hasFix: true, fixedVersion: '9.9.9' },
         ],
       };
       expect(classifyState(signals, now)).not.toBe('DORMANT');
@@ -271,7 +271,7 @@ describe('calculateScore', () => {
     const signals: PackageSignals = {
       ...baseSignals,
       vulns: [
-        { id: 'VULN-001', severity: 'CRITICAL', hasFix: false },
+        { id: 'VULN-001', severity: 'CRITICAL', hasFix: false, fixedVersion: null },
       ],
     };
     expect(calculateScore(signals, now)).toBe(65);
@@ -281,7 +281,7 @@ describe('calculateScore', () => {
     const signals: PackageSignals = {
       ...baseSignals,
       vulns: [
-        { id: 'VULN-001', severity: 'HIGH', hasFix: false },
+        { id: 'VULN-001', severity: 'HIGH', hasFix: false, fixedVersion: null },
       ],
     };
     expect(calculateScore(signals, now)).toBe(75);
@@ -292,7 +292,7 @@ describe('calculateScore', () => {
       ...baseSignals,
       lastCommitAt: staleDate,
       vulns: [
-        { id: 'VULN-001', severity: 'MODERATE', hasFix: true },
+        { id: 'VULN-001', severity: 'MODERATE', hasFix: true, fixedVersion: '9.9.9' },
       ],
     };
     const score = calculateScore(signals, now);
@@ -306,8 +306,8 @@ describe('calculateScore', () => {
       deprecatedMessage: 'Deprecated',
       repoStatus: 'archived',
       vulns: [
-        { id: 'VULN-001', severity: 'CRITICAL', hasFix: false },
-        { id: 'VULN-002', severity: 'HIGH', hasFix: false },
+        { id: 'VULN-001', severity: 'CRITICAL', hasFix: false, fixedVersion: null },
+        { id: 'VULN-002', severity: 'HIGH', hasFix: false, fixedVersion: null },
       ],
     };
     expect(calculateScore(signals, now)).toBe(0);

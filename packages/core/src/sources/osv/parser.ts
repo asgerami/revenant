@@ -1,6 +1,7 @@
 // OSV parser - transforms vulnerability data into PackageSignals fields
 
 import type { OSVVulnerability } from './fetcher.js';
+import { compareSemver, parseSemver, type SemVer } from '../../utils/semver.js';
 
 export type VulnerabilitySeverity = 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' | 'UNKNOWN';
 
@@ -8,6 +9,7 @@ export interface ParsedVulnerability {
   id: string;
   severity: VulnerabilitySeverity;
   hasFix: boolean;
+  fixedVersion: string | null;
 }
 
 export interface OSVSignals {
@@ -43,37 +45,57 @@ function parseSeverity(vuln: OSVVulnerability): VulnerabilitySeverity {
   return 'UNKNOWN';
 }
 
-function hasFixedVersion(vuln: OSVVulnerability): boolean {
-  if (!vuln.affected || vuln.affected.length === 0) {
-    return false;
-  }
-
-  // Check if there's a fixed version in any range
-  for (const affected of vuln.affected) {
-    if (!affected.ranges) continue;
-
-    for (const range of affected.ranges) {
+/**
+ * Every `fixed` event value from SEMVER or ECOSYSTEM ranges of the `affected` entries
+ * for this package in the npm ecosystem. One OSV record can cover several packages
+ * (for example lodash, lodash-es, and lodash.template), so other entries are ignored.
+ */
+function fixedEventsForPackage(vuln: OSVVulnerability, packageName: string): string[] {
+  const fixed: string[] = [];
+  for (const affected of vuln.affected ?? []) {
+    if (affected.package.ecosystem !== 'npm' || affected.package.name !== packageName) continue;
+    for (const range of affected.ranges ?? []) {
       if (range.type !== 'SEMVER' && range.type !== 'ECOSYSTEM') continue;
-
       for (const event of range.events) {
-        if (event.fixed) {
-          return true;
-        }
+        if (typeof event.fixed === 'string') fixed.push(event.fixed);
       }
     }
   }
+  return fixed;
+}
 
-  return false;
+/**
+ * The lowest fixed event that parses as SemVer and orders after the resolved version,
+ * returned as the original string. Null when the resolved version does not parse or
+ * no event qualifies.
+ */
+function lowestFixedAbove(fixedEvents: string[], resolvedVersion: string): string | null {
+  const resolved = parseSemver(resolvedVersion);
+  if (resolved === null) return null;
+
+  let best: { raw: string; parsed: SemVer } | null = null;
+  for (const raw of fixedEvents) {
+    const parsed = parseSemver(raw);
+    if (parsed === null || compareSemver(parsed, resolved) <= 0) continue;
+    if (best === null || compareSemver(parsed, best.parsed) < 0) best = { raw, parsed };
+  }
+  return best === null ? null : best.raw;
 }
 
 export function parseOSVVulnerabilities(
-  vulns: OSVVulnerability[]
+  vulns: OSVVulnerability[],
+  packageName: string,
+  resolvedVersion: string
 ): OSVSignals {
-  const parsed: ParsedVulnerability[] = vulns.map((vuln) => ({
-    id: vuln.id,
-    severity: parseSeverity(vuln),
-    hasFix: hasFixedVersion(vuln),
-  }));
+  const parsed: ParsedVulnerability[] = vulns.map((vuln) => {
+    const fixedEvents = fixedEventsForPackage(vuln, packageName);
+    return {
+      id: vuln.id,
+      severity: parseSeverity(vuln),
+      hasFix: fixedEvents.length > 0,
+      fixedVersion: lowestFixedAbove(fixedEvents, resolvedVersion),
+    };
+  });
 
   return {
     vulns: parsed,

@@ -22,6 +22,8 @@ export interface PackageSignals {
     id: string;
     severity: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' | 'UNKNOWN';
     hasFix: boolean;
+    /** Lowest OSV `fixed` version above resolvedVersion for this package; null if none. */
+    fixedVersion: string | null;
   }[];
   e18e: { kind: 'preferred' | 'native' | 'micro'; replacements: string[] } | null;
   fetchedAt: Date;

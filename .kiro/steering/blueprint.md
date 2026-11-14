@@ -41,7 +41,7 @@ interface PackageSignals {
   repoStatus: "ok" | "archived" | "disabled" | "missing" | "unknown";
   lastCommitAt: Date | null;            // GitHub pushedAt
   weeklyDownloads: number | null;
-  vulns: { id: string; severity: "LOW" | "MODERATE" | "HIGH" | "CRITICAL" | "UNKNOWN"; hasFix: boolean }[];
+  vulns: { id: string; severity: "LOW" | "MODERATE" | "HIGH" | "CRITICAL" | "UNKNOWN"; hasFix: boolean; fixedVersion: string | null }[]; // fixedVersion: lowest fixed version above resolvedVersion, from OSV
   e18e: { kind: "preferred" | "native" | "micro"; replacements: string[] } | null;
   fetchedAt: Date;
 }

@@ -26,7 +26,9 @@ function assertScoreInRange(signals: PackageSignals, now: Date): number {
 const heavyVulnsArb: fc.Arbitrary<Vuln[]> = fc.array(
   fc.oneof(
     {
-      arbitrary: vulnArb.map((v): Vuln => ({ ...v, severity: 'CRITICAL', hasFix: false })),
+      arbitrary: vulnArb.map(
+        (v): Vuln => ({ ...v, severity: 'CRITICAL', hasFix: false, fixedVersion: null })
+      ),
       weight: 4,
     },
     { arbitrary: vulnArb, weight: 1 }

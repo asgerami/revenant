@@ -58,7 +58,7 @@ export async function fetchPackageSignals(
     { name: packageName, version: resolvedVersion },
   ]);
   const osvVulns = osvMap.get(`${packageName}@${resolvedVersion}`) || [];
-  const osvSignals = parseOSVVulnerabilities(osvVulns);
+  const osvSignals = parseOSVVulnerabilities(osvVulns, packageName, resolvedVersion);
 
   // Combine all signals
   return {

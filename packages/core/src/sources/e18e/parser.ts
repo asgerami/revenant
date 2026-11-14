@@ -12,7 +12,7 @@ import type {
   ModuleReplacement,
 } from 'module-replacements';
 import { resolveDocUrl } from 'module-replacements/dist/util.js';
-import type { PackageSignals } from '../../types.js';
+import type { EngineConstraint, PackageSignals } from '../../types.js';
 
 export type E18eManifestName = 'preferred' | 'native' | 'micro-utilities';
 
@@ -20,17 +20,6 @@ export interface E18eRawManifests {
   preferred: ManifestModule;
   native: ManifestModule;
   microUtilities: ManifestModule;
-}
-
-/**
- * Engine constraint with absent bounds normalized to null.
- * Same shape as the `EngineConstraint` that the prescriber spec adds to
- * `types.ts` (task 5.1); kept local until that type lands.
- */
-export interface EngineConstraint {
-  engine: string;
-  minVersion: string | null;
-  maxVersion: string | null;
 }
 
 export type E18eEntry =

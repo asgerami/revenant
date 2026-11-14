@@ -9,6 +9,11 @@ import { fetchGitHubRepos } from './github/fetcher.js';
 import { parseGitHubRepo } from './github/parser.js';
 import { fetchOSVVulnerabilitiesBatch } from './osv/fetcher.js';
 import { parseOSVVulnerabilities } from './osv/parser.js';
+import { loadE18eIndex } from './e18e/fetcher.js';
+import { lookupE18e } from './e18e/parser.js';
+
+export { loadE18eIndex } from './e18e/fetcher.js';
+export { lookupE18e, getE18eMapping } from './e18e/parser.js';
 
 export interface FetchOptions {
   githubToken?: string;
@@ -71,7 +76,7 @@ export async function fetchPackageSignals(
     lastCommitAt: githubSignals.lastCommitAt,
     weeklyDownloads: downloadsSignals.weeklyDownloads,
     vulns: osvSignals.vulns,
-    e18e: null, // Will be populated by e18e integration
+    e18e: lookupE18e(loadE18eIndex(), packageName),
     fetchedAt,
   };
 }

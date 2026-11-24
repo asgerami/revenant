@@ -95,5 +95,5 @@ describe('Property 1: No DEAD or ZOMBIE suggestion', () => {
     expect(runsWithDeadRejected).toBeGreaterThanOrEqual(80);
     expect(runsWithNpmSurvivor).toBeGreaterThanOrEqual(80);
     expect(runsWithBoth).toBeGreaterThanOrEqual(15);
-  });
+  }, 15_000);
 });

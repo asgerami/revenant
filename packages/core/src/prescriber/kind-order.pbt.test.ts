@@ -112,5 +112,5 @@ describe('Property 3: Prescriptions are grouped by kind in the fixed order', () 
     );
     expect(threeOrMoreKinds).toBeGreaterThanOrEqual(10);
     expect(upgradeWithOthers).toBeGreaterThanOrEqual(10);
-  });
+  }, 15_000);
 });

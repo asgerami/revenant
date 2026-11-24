@@ -34,7 +34,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Extend `packages/core/src/utils/retry.test.ts` with success, retry, non-retryable, timeout-aborts-operation, caller-abort, backoff-abort, and fake-timer cleanup cases.
     - _Requirements: 3.8, 3.10, 12.5, 12.6, 12.7_
 
-  - [ ] 1.3 Implement generic persistent and layered cache contracts in core
+  - [x] 1.3 Implement generic persistent and layered cache contracts in core
     - Refactor or extend `packages/core/src/cache.ts` with `PersistentCache<T>`, cache context/outcome types, codecs, namespaces, and `LayeredCache<T>` using memory first and optional persistent storage second.
     - Keep the 24-hour default TTL, inject time, promote persistent hits into memory, and return structured read/write warnings without failing computed work.
     - Add unit tests for memory hits, persistent promotion, expiry boundaries, codecs, memory-only operation, namespace isolation, and persistent read/write failure.
@@ -54,7 +54,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - _Requirements: 11.1, 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.8, 17.1_
 
 - [ ] 2. Define scanner and wire types
-  - [ ] 2.1 Add canonical scanner types and internal error constructors
+  - [x] 2.1 Add canonical scanner types and internal error constructors
     - Add `ScanInput`, `ScanWarning`, `PartialDependencyIdentity`, `ScanErrorStage`, result/error event variants, `ScanEvent`, `ScanSummary`, repository file types, and JSON-safe wire counterparts to `packages/core/src/types.ts` as designed.
     - Add internal typed error/warning constructors under `packages/core/src/scanner/` that sanitize messages and never include credentials or raw secret-bearing headers.
     - Add compile-time/exhaustiveness unit tests for every event discriminant and error stage.
@@ -109,7 +109,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Validates: Requirements 4.5, 10.5, 16.6**
 
 - [ ] 5. Replace name-only lockfile resolution with direct selector resolution
-  - [ ] 5.1 Define lockfile selection and selector-aware contracts
+  - [x] 5.1 Define lockfile selection and selector-aware contracts
     - Replace internal `Map<string, string>` assumptions with `SelectedLockfile`, `DirectLockfileResolver`, and `LockResolution`; the resolver accepts the full direct dependency identity (`name`, `range`, and `kind`), and compatibility wrappers remain only where they cannot return a wrong version.
     - Implement file-name-based precedence pnpm > npm > Yarn and deterministic multiple-lockfile warnings independent of map/list order.
     - Add selection tests for every subset/permutation and no-lockfile behavior.

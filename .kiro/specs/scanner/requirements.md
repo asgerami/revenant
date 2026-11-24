@@ -285,7 +285,7 @@ This spec includes the prerequisites needed to make that pipeline correct: selec
 4. THE Prisma adapter SHALL support separate namespaces for aggregate package signals, remote GitHub contents, and future scan summaries.
 5. WHEN `DATABASE_URL` is absent in local or MCP use, THE Scanner SHALL permit memory-only caching.
 6. WHEN production web code constructs scanner dependencies, it SHALL require a configured Prisma adapter and SHALL fail configuration explicitly rather than silently using memory only.
-7. BEFORE adding or changing Prisma dependencies during implementation, THE implementer SHALL run `npm view prisma version` and `npm view @prisma/client version` and pin the returned exact versions together with the exact `semver` version required by Requirement 6.11.
+7. BEFORE adding or changing scanner, Prisma, adapter, dotenv, type-declaration, or TypeScript dependencies during implementation, THE implementer SHALL query each package's current version and Prisma release tags, pin exact checked versions, and keep the Prisma CLI, client, and PostgreSQL adapter on one stable release line rather than mixing a prerelease CLI with a stable client.
 8. THE Prisma migration SHALL be checked into the repository, and adapter tests SHALL use a fake or mocked Prisma boundary unless an explicit database integration environment is configured.
 
 ### Requirement 16: Required property and fixture tests

@@ -20,9 +20,10 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
 ## Tasks
 
 - [ ] 1. Build dependency, retry, and cache foundations
-  - [ ] 1.1 Verify current package versions and pin scanner dependencies
-    - Run `npm view semver version`, `npm view prisma version`, and `npm view @prisma/client version` immediately before editing package manifests; record the command outputs in the implementation notes or commit message.
-    - Add `semver` to `packages/core` and `prisma`/`@prisma/client` to the appropriate `apps/web` dependency sections using the exact returned versions; do not guess or retain caret ranges for the new entries.
+  - [x] 1.1 Verify current package versions and pin scanner dependencies
+    - Implementation note: pinned semver 7.8.6, @types/semver 7.8.0, stable Prisma CLI/client/adapter 7.10.1 instead of the Prisma 8 RC, dotenv 18.0.10, and web TypeScript 5.9.3.
+    - Run `npm view semver version`, `npm view @types/semver version`, `npm view prisma dist-tags`, `npm view prisma@prev version`, `npm view @prisma/client version`, `npm view @prisma/adapter-pg version`, `npm view dotenv version`, and `npm view typescript@5.9 version` immediately before editing package manifests; record the outputs. Because `prisma@latest` currently points to an 8.0 release candidate while the client remains on stable 7.10.1, use the matched stable Prisma 7.10.1 line rather than mixing release channels.
+    - Pin `semver` and its current type declarations in `packages/core`. Pin the matched stable `prisma`, `@prisma/client`, `@prisma/adapter-pg`, and `dotenv` versions in `apps/web`, and update web TypeScript to a checked current 5.9 release required by Prisma 7. Add a web-only Node engine of `>=20.19.0`; keep core/MCP Node 18 compatibility.
     - Update the pnpm lockfile and verify core/web package installation without adding unrelated dependencies.
     - _Requirements: 6.11, 15.7_
 
@@ -45,8 +46,8 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Validates: Requirements 11.2, 11.3, 11.9, 11.10**
 
   - [ ] 1.5 Add the Prisma schema, migration, and web cache adapter
-    - Add `apps/web/prisma/schema.prisma` with the `CacheEntry` composite key and expiry index from the design; generate and check in a migration under `apps/web/prisma/migrations/`.
-    - Add server-only Prisma client setup and `apps/web/src/server/cache/prisma-cache.ts` implementing `PersistentCache<JsonValue>` through an injected client.
+    - Add `apps/web/prisma/schema.prisma` and Prisma 7 `prisma.config.ts` with the `CacheEntry` composite key and expiry index from the design; generate the client to an app-local server-only path and check in a migration under `apps/web/prisma/migrations/`.
+    - Add server-only Prisma client setup using `@prisma/adapter-pg` and `apps/web/src/server/cache/prisma-cache.ts` implementing `PersistentCache<JsonValue>` through an injected client.
     - Require `DATABASE_URL` when production web composition constructs the adapter; leave core/local/MCP memory-only composition valid.
     - Add mocked adapter tests for fresh/expired reads, optional deletion, upsert, namespace isolation, and production missing-configuration failure. Tests must not require PostgreSQL.
     - Validate/generate Prisma, then run web typecheck and build.

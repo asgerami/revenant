@@ -629,17 +629,22 @@ model CacheEntry {
 
 `apps/web/src/server/cache/prisma-cache.ts` implements `PersistentCache<JsonValue>` against an injected Prisma client. `get` includes `expiresAt > now`; an expired row may be deleted opportunistically. `set` uses `upsert` on the composite key. The adapter never imports into core.
 
-`apps/web/src/server/db.ts` owns a server-only Prisma singleton. Its production factory throws a configuration error when `DATABASE_URL` is absent. Local scanner and MCP composition can omit the persistent store and use memory only. No Next.js route is added in this spec.
+`apps/web/src/server/db.ts` owns a server-only Prisma singleton. Prisma 7 uses `@prisma/adapter-pg`; the singleton constructs `PrismaPg` from `DATABASE_URL` and passes it to the generated `PrismaClient`. `apps/web/prisma.config.ts` imports `dotenv/config` because Prisma 7 no longer loads `.env` automatically, while Next.js production code still reads server environment normally. The production factory throws a configuration error when `DATABASE_URL` is absent. Local scanner and MCP composition can omit the persistent store and use memory only. No Next.js route is added in this spec.
 
 Before editing dependencies, implementation runs:
 
 ```text
 npm view semver version
-npm view prisma version
+npm view @types/semver version
+npm view prisma dist-tags
+npm view prisma@prev version
 npm view @prisma/client version
+npm view @prisma/adapter-pg version
+npm view dotenv version
+npm view typescript@5.9 version
 ```
 
-The returned current versions are pinned exactly. Prisma CLI and client versions are kept equal unless the official packages require otherwise. A checked-in migration creates `cache_entries` and its expiry index.
+The checked stable versions are pinned exactly. If `prisma@latest` is a prerelease while `@prisma/client@latest` remains stable, the implementation uses the matching stable Prisma tag/version and records that release-channel decision. Prisma CLI, client, and PostgreSQL adapter versions remain equal. Prisma 7 requires Node 20.19+ and TypeScript 5.4+, so `apps/web` declares that Node minimum and pins a checked current TypeScript 5.9 release without raising the runtime floor for core or MCP. A checked-in migration creates `cache_entries` and its expiry index.
 
 ## Cancellation and retry
 

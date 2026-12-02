@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "revenant",
+  "version": "0.1.0",
+  "description": "Find dead, deprecated and unmaintained npm dependencies, then migrate off them one package at a time with tests run before and after.",
+  "author": {
+    "name": "Amir Aman Abeti"
+  },
+  "keywords": [
+    "dead dependencies",
+    "deprecated package",
+    "abandoned package",
+    "unmaintained",
+    "revenant",
+    "resurrect",
+    "dependency graveyard"
+  ],
+  "repository": "https://github.com/asgerami/revenant",
+  "license": "MIT"
+}

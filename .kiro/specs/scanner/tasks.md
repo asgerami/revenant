@@ -60,13 +60,13 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Add compile-time/exhaustiveness unit tests for every event discriminant and error stage.
     - _Requirements: 10.2, 10.3, 13.3, 14.2_
 
-  - [ ] 2.2 Implement strict event and summary wire serialization
+  - [x] 2.2 Implement strict event and summary wire serialization
     - Add `packages/core/src/scanner/wire.ts` with serializer/parser pairs for the explicit wire interfaces defined in `packages/core/src/types.ts`.
     - Convert all scanner Date fields to canonical ISO strings; validate required nested fields, discriminants, dates, nulls, numbers, warnings, verdicts, and prescription variants on parse.
     - Add table-driven tests for result/error variants, every error stage, every prescription kind, invalid dates, unknown discriminants, and missing fields.
     - _Requirements: 13.5, 13.6_
 
-  - [ ] 2.3 Write property test for scanner wire round trips
+  - [x] 2.3 Write property test for scanner wire round trips
     - Add `packages/core/src/scanner/wire.pbt.test.ts` and test-only arbitraries for all event variants and summaries, at least 100 runs.
     - **Property 12: Wire serialization round-trips dates and discriminants**
     - **Validates: Requirements 13.5, 13.6, 13.7, 16.11**

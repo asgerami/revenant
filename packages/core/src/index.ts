@@ -15,3 +15,5 @@ export type { ParsedPackageManifest } from './scanner/manifest.js';
 export { normalizeScanInput } from './scanner/input.js';
 export type { NormalizedScanInput } from './scanner/input.js';
 export { ScanInputError, ScanLoadingError, ScanManifestError } from './scanner/errors.js';
+export { loadLocalRepository } from './scanner/local-loader.js';
+export { fetchNpmLatest } from './sources/npm/fetcher.js';

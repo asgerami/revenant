@@ -2,7 +2,7 @@
 import { fetchPublicRepositoryFiles } from '../sources/github/contents-fetcher.js';
 import type { LoadedRepository, ScanEvent, ScanInput, ScanSummary } from '../types.js';
 import { scanLoadedRepository, resolveScannerDeps, type ScanOptions, type ScannerDeps } from './engine.js';
-import { ScanInputError } from './errors.js';
+import { loadLocalRepository, type LoadLocalOptions } from './local-loader.js';
 import { normalizeScanInput } from './input.js';
 
 export interface ScanRepositoryOptions extends ScanOptions {
@@ -11,6 +11,8 @@ export interface ScanRepositoryOptions extends ScanOptions {
     repository: { owner: string; repo: string },
     options: { token?: string; signal?: AbortSignal }
   ) => Promise<LoadedRepository>;
+  /** Test seam for the local loader. */
+  loadLocalRepository?: (path: string, options: LoadLocalOptions) => Promise<LoadedRepository>;
 }
 
 /**
@@ -31,10 +33,14 @@ export function scanRepository(
   async function* run(): AsyncGenerator<ScanEvent, ScanSummary, undefined> {
     try {
       const normalized = normalizeScanInput(input);
-      if (normalized.type === 'local') {
-        throw new ScanInputError('local-not-supported-yet', 'Scanning a local path is not supported yet');
-      }
       if (ctl.signal.aborted) throw ctl.signal.reason ?? new Error('Scan aborted');
+      if (normalized.type === 'local') {
+        const loaded = await (options.loadLocalRepository ?? loadLocalRepository)(normalized.path, {
+          signal: ctl.signal,
+        });
+        const localDeps: ScannerDeps = resolveScannerDeps(options.deps);
+        return yield* scanLoadedRepository(loaded, { ...options, signal: ctl.signal }, localDeps);
+      }
       const loadOptions: { token?: string; signal?: AbortSignal } = { signal: ctl.signal };
       if (options.githubToken) loadOptions.token = options.githubToken;
       const repo = normalized;

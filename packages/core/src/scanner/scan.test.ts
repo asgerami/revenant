@@ -6,11 +6,30 @@ import { AccountingSet, AsyncQueue, buildSummary, emptySummaryState, reduceSumma
 import type { ScanEvent } from '../types.js';
 
 describe('scanRepository', () => {
-  it('rejects local input with local-not-supported-yet', async () => {
-    await expect(scanRepository({ type: 'local', path: '/tmp/x' }).next()).rejects.toMatchObject({
-      code: 'local-not-supported-yet',
-    });
-    await expect(scanRepository({ type: 'local', path: '/tmp/x' }).next()).rejects.toBeInstanceOf(ScanInputError);
+  it('loads local input via the injected loader', async () => {
+    const { deps } = makeFakes({ pkgs: {} });
+    const seen: string[] = [];
+    const gen = scanRepository(
+      { type: 'local', path: '/tmp/x' },
+      {
+        now: NOW,
+        deps,
+        loadLocalRepository: async (p) => {
+          seen.push(p);
+          return syntheticRepo(['a']);
+        },
+      }
+    );
+    let r = await gen.next();
+    while (!r.done) r = await gen.next();
+    expect(seen).toEqual(['/tmp/x']);
+  });
+  it('rejects a missing local path with ScanInputError', async () => {
+    const gen = scanRepository({ type: 'local', path: '/tmp/revenant-definitely-missing-dir' });
+    await expect(gen.next()).rejects.toBeInstanceOf(ScanInputError);
+    await expect(
+      scanRepository({ type: 'local', path: '/tmp/revenant-definitely-missing-dir' }).next()
+    ).rejects.toMatchObject({ code: 'local-path-not-found' });
   });
   it('rejects invalid GitHub input', async () => {
     await expect(scanRepository({ type: 'github', repo: 'nope' }).next()).rejects.toMatchObject({

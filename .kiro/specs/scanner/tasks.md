@@ -72,7 +72,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Validates: Requirements 13.5, 13.6, 13.7, 16.11**
 
 - [ ] 3. Implement safe repository loading
-  - [ ] 3.1 Implement explicit scan-input normalization
+  - [x] 3.1 Implement explicit scan-input normalization
     - Add a pure normalizer for discriminated local/GitHub inputs; support `owner/repo` and equivalent `https://github.com/owner/repo[.git][/ ]` forms without inferring input kind.
     - Validate scheme, hostname, credentials, query, fragment, segment count, `.`/`..`, owner grammar, and repository grammar before a source call.
     - Add generated valid shorthand/URL equivalence tests and table-driven invalid boundary tests.
@@ -84,12 +84,12 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Add temporary-filesystem tests for valid directories, missing/file/symlink roots, unreadable `package.json` mapped to `ScanManifestError`, unreadable lockfiles mapped to loading/lockfile errors, symlinked recognized files, size at/over limits, extra files, root containment, and cancellation between reads.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 17.4_
 
-  - [ ] 3.3 Add GitHub Contents parser fixtures and pure parser
+  - [x] 3.3 Add GitHub Contents parser fixtures and pure parser
     - Record or add API-shaped fixtures under `fixtures/github/contents/` for a root listing, Base64 package/small-lockfile responses, a raw lockfile response above 1 MiB, malformed payload, symlink, submodule, oversized file metadata, repository 404, forbidden response, and rate-limit response.
     - Add `packages/core/src/sources/github/contents-parser.ts` and `contents-parser.test.ts`; validate entry/file shapes, reject unsafe types, enforce 1 MiB for manifests and 10 MiB for lockfiles, verify Base64/size or raw byte length as applicable, and decode UTF-8 fatally.
     - _Requirements: 3.3, 3.4, 3.5, 16.13_
 
-  - [ ] 3.4 Implement the cached GitHub REST Contents loader
+  - [x] 3.4 Implement the cached GitHub REST Contents loader
     - Add `packages/core/src/sources/github/contents-fetcher.ts`; before every cache/content access, fetch repository metadata and reject `private: true`, then fetch the root once and only recognized listed files, using GitHub JSON media for the listing/files up to 1 MiB and raw media for lockfiles larger than 1 MiB and no larger than 10 MiB, with the API-version header and optional Bearer token.
     - Add typed private-repository, 404, forbidden, rate-limit, retryable operational, and malformed-response errors; never cache or read contents until public visibility is confirmed, and do not follow `download_url`.
     - Use AbortSignal-aware retry and the `github-contents-v1` layered-cache namespace with 24-hour TTL.
@@ -97,7 +97,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - _Requirements: 3.1, 3.2, 3.3, 3.6, 3.7, 3.8, 3.9, 3.10, 14.1_
 
 - [ ] 4. Parse the root manifest deterministically
-  - [ ] 4.1 Implement `parsePackageManifest`
+  - [x] 4.1 Implement `parsePackageManifest`
     - Add the pure parser under `packages/core/src/scanner/`; validate root/section structure, collect sorted direct production and development entries, retain per-dependency invalid-value/name issues, count ignored optional/peer keys, detect workspaces, and leave input data unchanged.
     - Production wins duplicate production/development names and carries a warning with both declarations.
     - Add unit tests for missing/malformed/non-object JSON, invalid dependency sections, prod/dev kinds, duplicate warning, invalid values/names, code-unit order, optional/peer counts, array/object workspaces, and immutability.

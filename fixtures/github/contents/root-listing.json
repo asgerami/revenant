@@ -1,0 +1,7 @@
+[
+  {"name":".github","path":".github","sha":"a1","size":0,"type":"dir","download_url":null},
+  {"name":"README.md","path":"README.md","sha":"a2","size":10,"type":"file","download_url":"https://raw.githubusercontent.com/octo/demo/main/README.md"},
+  {"name":"package.json","path":"package.json","sha":"b1","size":53,"type":"file","download_url":"https://raw.githubusercontent.com/octo/demo/main/package.json"},
+  {"name":"package-lock.json","path":"package-lock.json","sha":"b2","size":1200000,"type":"file","download_url":"https://raw.githubusercontent.com/octo/demo/main/package-lock.json"},
+  {"name":"yarn.lock","path":"yarn.lock","sha":"b3","size":19,"type":"file","download_url":null}
+]

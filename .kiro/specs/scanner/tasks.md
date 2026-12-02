@@ -162,24 +162,24 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Validates: Requirements 4.6, 6.1, 6.2, 6.6, 16.8**
 
 - [ ] 7. Add detailed source outcomes without silent absence
-  - [ ] 7.1 Add AbortSignal-aware detailed npm operations
+  - [x] 7.1 Add AbortSignal-aware detailed npm operations
     - Extend npm metadata/latest fetchers with signal support and scanner-facing detailed outcomes while preserving `NpmNotFoundError` and existing compatibility exports.
     - Ensure the scanner can distinguish required npm 404, retryable operation failure, malformed metadata, and success without duplicate requests.
     - Add tests for cache interaction, cancellation, 404 non-retry, malformed payload, and retryable failures.
     - _Requirements: 6.7, 6.8, 7.1, 12.5_
 
-  - [ ] 7.2 Add per-package detailed downloads bulk outcomes
+  - [x] 7.2 Add per-package detailed downloads bulk outcomes
     - Add a scanner-facing downloads batch API that returns authoritative zero/data versus per-name operational errors, uses one eligible unscoped bulk call per microbatch, retains supported scoped-name behavior, and accepts AbortSignal.
     - Add fixture tests for mixed names, zero downloads, partial/malformed responses, retry failure, cache, and cancellation.
     - _Requirements: 7.5, 8.1, 8.2, 8.9_
 
-  - [ ] 7.3 Fix GitHub lifecycle absence semantics and detailed batching
+  - [x] 7.3 Fix GitHub lifecycle absence semantics and detailed batching
     - Add a detailed GitHub GraphQL API returning `ok`, `not-found`, `unsupported`, or operational `error` per URL; cap each GraphQL request at 50 and pass AbortSignal.
     - Replace the nullable parser boundary so only authoritative not-found maps to `missing`; missing token, unsupported host, rate limit, timeout, transport, and GraphQL errors map to `unknown` with warnings/completeness.
     - Add regression tests proving the current null-to-missing false-DEAD path is removed, plus mixed batch, partial GraphQL error, no repository URL, unsupported host, tokenless, 50/51 records, cache, and cancellation cases.
     - _Requirements: 7.6, 8.1, 8.3, 8.4, 8.5, 8.6_
 
-  - [ ] 7.4 Add detailed OSV querybatch and hydration outcomes
+  - [x] 7.4 Add detailed OSV querybatch and hydration outcomes
     - Extend OSV batch/hydration APIs to accept AbortSignal and preserve per-package success versus querybatch, response-slot, parse, and full-record hydration failures.
     - Keep authoritative successful empty lists distinct from operational failure and do not cache incomplete hydration as complete.
     - Add tests for grouped querybatch requests, empty success, malformed/missing result slots, one hydration failure, retry failure, cache behavior, and cancellation.

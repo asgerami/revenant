@@ -1,7 +1,8 @@
 // OSV API fetcher with batching, caching, and retry
 
 import { MemoryCache } from '../../cache.js';
-import { fetchWithRetry } from '../../utils/retry.js';
+import { fetchWithRetry, type RetryOptions } from '../../utils/retry.js';
+import { errorToOutcome, ok, sourceError, type SourceOutcome } from '../outcome.js';
 import { mapWithConcurrency } from '../../utils/concurrency.js';
 
 export interface OSVQuery {
@@ -58,14 +59,18 @@ const osvVulnCache = new MemoryCache<OSVVulnerability>();
  * by `osv:vuln:<id>` for 24 hours. Throws when the request fails after retries
  * or the body is not a vulnerability record. Failures are not cached.
  */
-export async function fetchOSVVulnerabilityById(id: string): Promise<OSVVulnerability> {
+export async function fetchOSVVulnerabilityById(
+  id: string,
+  signal?: AbortSignal,
+  retry: RetryOptions = {}
+): Promise<OSVVulnerability> {
   const cacheKey = `osv:vuln:${id}`;
   const cached = osvVulnCache.get(cacheKey);
   if (cached) return cached;
 
-  const record = await fetchWithRetry(async (signal) => {
+  const record = await fetchWithRetry(async (attemptSignal) => {
     const response = await fetch(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`, {
-      signal,
+      signal: attemptSignal,
     });
 
     if (!response.ok) {
@@ -81,7 +86,7 @@ export async function fetchOSVVulnerabilityById(id: string): Promise<OSVVulnerab
       throw new Error(`OSV API returned a malformed record for ${id}`);
     }
     return data as OSVVulnerability;
-  });
+  }, { ...retry, signal });
 
   osvVulnCache.set(cacheKey, record);
   return record;
@@ -269,6 +274,108 @@ async function fetchBatch(
   }
 
   return results;
+}
+
+const QUERYBATCH_SIZE = 1000;
+
+/**
+ * Detailed querybatch + hydration. One outcome per `name@version`. A successful
+ * empty list is authoritative. A querybatch failure, missing/malformed result slot,
+ * or failed hydration of any of a package's IDs yields `error` for that package.
+ * Only fully hydrated lists are cached.
+ */
+export async function fetchOSVVulnerabilitiesBatchDetailed(
+  packages: Array<{ name: string; version: string }>,
+  signal?: AbortSignal,
+  retry: RetryOptions = {}
+): Promise<Map<string, SourceOutcome<OSVVulnerability[]>>> {
+  const out = new Map<string, SourceOutcome<OSVVulnerability[]>>();
+  const uncached: Array<{ name: string; version: string }> = [];
+  for (const pkg of packages) {
+    const key = `${pkg.name}@${pkg.version}`;
+    if (out.has(key) || uncached.some((p) => p.name === pkg.name && p.version === pkg.version)) {
+      continue;
+    }
+    const cached = osvCache.get(`osv:${key}`);
+    if (cached) out.set(key, ok(cached));
+    else uncached.push(pkg);
+  }
+  const stubs = new Map<string, OSVVulnerability[]>();
+  for (let i = 0; i < uncached.length; i += QUERYBATCH_SIZE) {
+    const chunk = uncached.slice(i, i + QUERYBATCH_SIZE);
+    let body: unknown;
+    try {
+      body = await fetchWithRetry(async (attemptSignal) => {
+        const res = await fetch('https://api.osv.dev/v1/querybatch', {
+          method: 'POST',
+          signal: attemptSignal,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            queries: chunk.map((p) => ({
+              package: { name: p.name, ecosystem: 'npm' },
+              version: p.version,
+            })),
+          }),
+        });
+        if (!res.ok) throw new Error(`OSV API returned ${res.status}`);
+        return (await res.json()) as unknown;
+      }, { ...retry, signal });
+    } catch (error) {
+      const o = errorToOutcome<OSVVulnerability[]>(error, signal);
+      for (const p of chunk) out.set(`${p.name}@${p.version}`, o);
+      continue;
+    }
+    const results = (body as { results?: unknown } | null)?.results;
+    chunk.forEach((p, idx) => {
+      const key = `${p.name}@${p.version}`;
+      const slot = Array.isArray(results) ? (results[idx] as { vulns?: unknown } | undefined) : undefined;
+      if (!slot || typeof slot !== 'object') {
+        out.set(key, sourceError(`OSV querybatch has no result slot for ${key}`, true));
+        return;
+      }
+      const vulns = slot.vulns ?? [];
+      if (
+        !Array.isArray(vulns) ||
+        vulns.some((v) => typeof v !== 'object' || v === null || typeof v.id !== 'string')
+      ) {
+        out.set(key, sourceError(`OSV querybatch result for ${key} is malformed`, false));
+        return;
+      }
+      stubs.set(key, vulns as OSVVulnerability[]);
+    });
+  }
+  const ids = [...new Set([...stubs.values()].flatMap((v) => v.map((x) => x.id)))];
+  const records = await mapWithConcurrency(ids, HYDRATION_CONCURRENCY, async (id) => {
+    try {
+      return { id, record: await fetchOSVVulnerabilityById(id, signal, retry) };
+    } catch (error) {
+      return { id, error: errorToOutcome(error, signal) };
+    }
+  });
+  const byId = new Map<string, OSVVulnerability>();
+  const failed = new Map<string, string>();
+  for (const r of records) {
+    if (!r) continue;
+    if ('record' in r && r.record) byId.set(r.id, r.record);
+    else if ('error' in r && r.error.status === 'error') failed.set(r.id, r.error.message);
+  }
+  for (const [key, list] of stubs) {
+    const bad = list.find((v) => failed.has(v.id));
+    if (bad) {
+      out.set(
+        key,
+        sourceError(
+          `OSV hydration failed for ${bad.id}: ${failed.get(bad.id)}`,
+          signal?.aborted ? false : true
+        )
+      );
+      continue;
+    }
+    const full = list.map((v) => byId.get(v.id) ?? v);
+    osvCache.set(`osv:${key}`, full);
+    out.set(key, ok(full));
+  }
+  return out;
 }
 
 export function clearOSVCache(): void {

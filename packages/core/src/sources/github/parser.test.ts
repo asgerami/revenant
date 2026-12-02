@@ -55,10 +55,10 @@ describe('GitHub parser', () => {
       expect(result.lastCommitAt).toBeNull();
     });
 
-    it('should handle missing repository data', () => {
+    it('null data is unknown, never missing', () => {
       const result = parseGitHubRepo(null);
 
-      expect(result.repoStatus).toBe('missing');
+      expect(result.repoStatus).toBe('unknown');
       expect(result.lastCommitAt).toBeNull();
     });
 

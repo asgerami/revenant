@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test": "vitest --run --passWithNoTests",
     "lint": "next lint"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "postcss": "^8.4.33",
     "prisma": "7.10.1",
     "tailwindcss": "^3.4.1",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^5.0.5"
   }
 }

@@ -138,3 +138,174 @@ export interface PrescriptionResult {
   rejected: RejectedCandidate[]; // in candidate order
   complete: boolean; // false when any candidate lookup failed
 }
+
+// Scanner types
+
+/** Explicit source selected by a scanner caller. */
+export type ScanInput =
+  | { type: 'local'; path: string }
+  | { type: 'github'; repo: string };
+
+export type ScanWarningCode =
+  | 'workspace-deferred'
+  | 'multiple-lockfiles'
+  | 'duplicate-dependency'
+  | 'optional-dependencies-ignored'
+  | 'peer-dependencies-ignored'
+  | 'downloads-unavailable'
+  | 'github-token-missing'
+  | 'github-unsupported-host'
+  | 'github-unavailable'
+  | 'osv-unavailable'
+  | 'prescription-failed'
+  | 'persistent-cache-read-failed'
+  | 'persistent-cache-write-failed';
+
+export type ScanWarningSource =
+  | 'manifest'
+  | 'lockfile'
+  | 'downloads'
+  | 'github'
+  | 'osv'
+  | 'prescription'
+  | 'cache';
+
+/** A non-fatal omission or degraded scanner operation. */
+export interface ScanWarning {
+  code: ScanWarningCode;
+  message: string;
+  source?: ScanWarningSource;
+}
+
+export type ScanErrorStage =
+  | 'manifest'
+  | 'lockfile'
+  | 'version-resolution'
+  | 'npm'
+  | 'downloads'
+  | 'github'
+  | 'osv'
+  | 'prescription';
+
+/** Dependency fields known at the point where a terminal error occurs. */
+export interface PartialDependencyIdentity {
+  name: string;
+  range?: string;
+  resolvedVersion?: string;
+  kind?: 'prod' | 'dev';
+}
+
+export interface ScanResultEvent {
+  type: 'result';
+  dependency: Dependency;
+  signals: PackageSignals;
+  verdict: LifecycleVerdict;
+  prescriptions: PrescriptionResult;
+  warnings: ScanWarning[];
+  complete: boolean;
+}
+
+export interface ScanErrorEvent {
+  type: 'error';
+  dependency: PartialDependencyIdentity;
+  stage: ScanErrorStage;
+  /** Open-ended so future source-specific codes do not break consumers. */
+  code: string;
+  message: string;
+  retryable: boolean;
+}
+
+export type ScanEvent = ScanResultEvent | ScanErrorEvent;
+
+export type ScanSummaryInput =
+  | { type: 'local'; root: string }
+  | { type: 'github'; owner: string; repo: string };
+
+export interface ScanSummary {
+  input: ScanSummaryInput;
+  evaluationTime: Date;
+  totalDependencies: number;
+  resultCount: number;
+  errorCount: number;
+  stateCounts: Record<LifecycleState, number>;
+  warnings: ScanWarning[];
+  complete: boolean;
+}
+
+export type RecognizedRepositoryFile =
+  | 'package.json'
+  | 'pnpm-lock.yaml'
+  | 'package-lock.json'
+  | 'yarn.lock'
+  | 'pnpm-workspace.yaml';
+
+/** Source-neutral repository contents consumed by the scanner engine. */
+export interface LoadedRepository {
+  identity: ScanSummaryInput;
+  files: ReadonlyMap<RecognizedRepositoryFile, string>;
+  warnings: readonly ScanWarning[];
+}
+
+/** Preserves authoritative absence separately from operational source failure. */
+export type SourceOutcome<T> =
+  | { status: 'ok'; value: T }
+  | { status: 'not-found'; message: string }
+  | { status: 'unsupported'; message: string }
+  | { status: 'error'; message: string; retryable: boolean };
+
+// JSON-safe scanner wire types. Scanner serializers validate these at runtime.
+
+/** PackageSignals with every Date represented as a canonical ISO string. */
+export interface PackageSignalsWire {
+  name: string;
+  resolvedVersion: string;
+  deprecatedMessage: string | null;
+  lastPublishAt: string | null;
+  repoUrl: string | null;
+  repoStatus: 'ok' | 'archived' | 'disabled' | 'missing' | 'unknown';
+  lastCommitAt: string | null;
+  weeklyDownloads: number | null;
+  vulns: Array<{
+    id: string;
+    severity: 'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL' | 'UNKNOWN';
+    hasFix: boolean;
+    fixedVersion: string | null;
+  }>;
+  e18e: {
+    kind: 'preferred' | 'native' | 'micro';
+    replacements: string[];
+  } | null;
+  fetchedAt: string;
+}
+
+export interface ScanResultEventWire {
+  type: 'result';
+  dependency: Dependency;
+  signals: PackageSignalsWire;
+  verdict: LifecycleVerdict;
+  prescriptions: PrescriptionResult;
+  warnings: ScanWarning[];
+  complete: boolean;
+}
+
+export interface ScanErrorEventWire {
+  type: 'error';
+  dependency: PartialDependencyIdentity;
+  stage: ScanErrorStage;
+  code: string;
+  message: string;
+  retryable: boolean;
+}
+
+export type ScanEventWire = ScanResultEventWire | ScanErrorEventWire;
+
+export interface ScanSummaryWire {
+  input: ScanSummaryInput;
+  evaluationTime: string;
+  totalDependencies: number;
+  resultCount: number;
+  errorCount: number;
+  stateCounts: Record<LifecycleState, number>;
+  warnings: ScanWarning[];
+  complete: boolean;
+}

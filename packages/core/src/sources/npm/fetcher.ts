@@ -59,12 +59,13 @@ export async function fetchNpmMetadata(
   const cached = metadataCache.get(cacheKey);
   if (cached) return cached;
 
-  const result = await fetchWithRetry(async () => {
+  const result = await fetchWithRetry(async (signal) => {
     const url = `https://registry.npmjs.org/${encodeURIComponent(packageName)}`;
     const response = await fetch(url, {
       headers: {
         Accept: 'application/vnd.npm.install-v1+json',
       },
+      signal,
     });
 
     if (response.status === 404) {
@@ -91,9 +92,9 @@ export async function fetchNpmLatest(
   const cached = latestCache.get(cacheKey);
   if (cached) return cached;
 
-  const result = await fetchWithRetry(async () => {
+  const result = await fetchWithRetry(async (signal) => {
     const url = `https://registry.npmjs.org/${encodeURIComponent(packageName)}/latest`;
-    const response = await fetch(url);
+    const response = await fetch(url, { signal });
 
     if (response.status === 404) {
       throw new NpmNotFoundError(packageName);

@@ -136,9 +136,10 @@ async function fetchBatch(
   `;
 
   try {
-    const response = await fetchWithRetry(async () => {
+    const response = await fetchWithRetry(async (signal) => {
       const res = await fetch('https://api.github.com/graphql', {
         method: 'POST',
+        signal,
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',

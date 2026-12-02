@@ -28,9 +28,9 @@ export async function fetchNpmDownloads(packageName: string): Promise<number | n
   if (cached !== null) return cached;
 
   try {
-    const result = await fetchWithRetry(async () => {
+    const result = await fetchWithRetry(async (signal) => {
       const url = `https://api.npmjs.org/downloads/point/last-week/${encodeURIComponent(packageName)}`;
-      const response = await fetch(url);
+      const response = await fetch(url, { signal });
 
       if (!response.ok) {
         // npm downloads API returns 404 for packages with no downloads
@@ -103,10 +103,10 @@ async function fetchBulkChunk(packageNames: string[]): Promise<Map<string, numbe
   }
 
   try {
-    const bulkData = await fetchWithRetry(async () => {
+    const bulkData = await fetchWithRetry(async (signal) => {
       const packageList = uncached.join(',');
       const url = `https://api.npmjs.org/downloads/point/last-week/${packageList}`;
-      const response = await fetch(url);
+      const response = await fetch(url, { signal });
 
       if (!response.ok) {
         throw new Error(`npm downloads API returned ${response.status}`);

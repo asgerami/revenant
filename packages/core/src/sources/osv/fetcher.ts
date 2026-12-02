@@ -63,8 +63,10 @@ export async function fetchOSVVulnerabilityById(id: string): Promise<OSVVulnerab
   const cached = osvVulnCache.get(cacheKey);
   if (cached) return cached;
 
-  const record = await fetchWithRetry(async () => {
-    const response = await fetch(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`);
+  const record = await fetchWithRetry(async (signal) => {
+    const response = await fetch(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`, {
+      signal,
+    });
 
     if (!response.ok) {
       throw new Error(`OSV API returned ${response.status} for ${id}`);
@@ -137,9 +139,10 @@ export async function fetchOSVVulnerabilities(
   if (cached) return cached;
 
   try {
-    const result = await fetchWithRetry(async () => {
+    const result = await fetchWithRetry(async (signal) => {
       const response = await fetch('https://api.osv.dev/v1/query', {
         method: 'POST',
+        signal,
         headers: {
           'Content-Type': 'application/json',
         },
@@ -238,9 +241,10 @@ async function fetchBatch(
   }));
 
   try {
-    const response = await fetchWithRetry(async () => {
+    const response = await fetchWithRetry(async (signal) => {
       const res = await fetch('https://api.osv.dev/v1/querybatch', {
         method: 'POST',
+        signal,
         headers: {
           'Content-Type': 'application/json',
         },

@@ -1,0 +1,17 @@
+{
+  "name": "root-mixed",
+  "version": "1.0.0",
+  "dependencies": {
+    "@scope/tool": "^3.0.0",
+    "alive-pkg": "^1.0.0",
+    "dep-both": "^1.0.0",
+    "git-dep": "github:foo/bar",
+    "gone-pkg": "^1.0.0",
+    "no-lock-pkg": "^2.0.0",
+    "old-deprecated": "1.0.0"
+  },
+  "devDependencies": {
+    "dep-both": "^1.0.0",
+    "dev-only": "^4.0.0"
+  }
+}

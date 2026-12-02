@@ -191,7 +191,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Validates: Requirements 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 8.9, 16.9**
 
 - [ ] 8. Build the progressive scanner engine
-  - [ ] 8.1 Add scheduler, completion queue, and summary reducer primitives
+  - [x] 8.1 Add scheduler, completion queue, and summary reducer primitives
     - Add injected scheduler/timer interfaces, an abort-aware bounded work pool, async completion queue, exactly-once accounting guard, and pure summary reducer under `packages/core/src/scanner/`.
     - Add unit tests for queue close/error, first-arrival timer behavior, pool bounds, duplicate accounting rejection, and summary examples.
     - _Requirements: 7.3, 7.4, 7.9, 10.4, 10.8, 10.9, 10.10, 12.8_
@@ -202,7 +202,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Add tests for 8/9 records, cache hit source bypass, cache miss, date codec, degraded no-complete-write, persistent warning preservation, and cancellation before admission.
     - _Requirements: 6.10, 7.1, 7.2, 11.4, 11.5, 11.6, 11.7, 12.8_
 
-  - [ ] 8.3 Implement 50-or-25ms microbatch source coordination
+  - [x] 8.3 Implement 50-or-25ms microbatch source coordination
     - Add the scanner coordinator that opens a batch on first ready record, flushes at 50 or the non-resetting default 25 ms deadline, flushes remaining work at end of input, and permits at most 2 source batches in flight by default.
     - Invoke detailed downloads bulk, GitHub groups, and OSV querybatch directly; do not call `fetchPackageSignalsBatch` or singleton aggregate wrappers.
     - Assemble each package's signals, warnings, and source completeness independently after group calls settle.
@@ -216,19 +216,19 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Add tests for ALIVE/DORMANT/eligible states, same object/instant propagation, prescriber completeness, throwing/rejecting prescriber, bounded finalization, and completion-order queueing.
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8_
 
-  - [ ] 8.5 Implement source-neutral `scanLoadedRepository`
+  - [x] 8.5 Implement source-neutral `scanLoadedRepository`
     - Compose manifest issues, root-only workspace warning, lockfile selection/failure fan-out, version/source/finalization paths, exactly-once accounting, and generator-return summary over injected dependencies.
     - Ensure malformed/missing root manifest throws scan-level, while each collected dependency otherwise receives one terminal event on normal completion.
     - Add integration tests for manifest issue plus valid siblings, malformed lockfile fan-out, Yarn Berry fan-out, multiple lockfile warning, workspace marker with no nested reads, mixed terminal outcomes, and summary counts.
     - _Requirements: 1.5, 1.6, 4.1, 5.9, 5.10, 10.1, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 13.1, 13.2, 17.3_
 
-  - [ ] 8.6 Implement public `scanRepository` composition and cleanup
+  - [x] 8.6 Implement public `scanRepository` composition and cleanup
     - Normalize ScanInput, select local or remote loader, build default source/cache/prescriber dependencies, link caller cancellation, delegate to `scanLoadedRepository`, and return an `AsyncGenerator`-compatible wrapper whose `return()` and `throw()` abort the internal controller before delegating; the underlying generator still cleans timers/listeners in `finally`.
     - Keep token injection explicit; never read environment or expose token data. Permit memory-only cache when no persistent adapter is supplied.
     - Add tests for local/GitHub dispatch, token forwarding only to GitHub, pre-aborted zero work, mid-scan abort, manual generator `return()`, no post-cancel yields, and no environment/log/cache secret access.
     - _Requirements: 1.1, 3.10, 11.9, 12.1, 12.2, 12.3, 12.4, 13.1, 14.1, 14.2, 14.4, 15.5_
 
-  - [ ] 8.7 Write property test for source concurrency and batch bounds
+  - [x] 8.7 Write property test for source concurrency and batch bounds
     - Add `packages/core/src/scanner/batch-bounds.pbt.test.ts`, at least 100 runs, with generated counts, arrivals, supported URLs, scoped/unscoped names, and configured lower limits.
     - **Property 6: Source concurrency and batch bounds**
     - **Validates: Requirements 7.1, 7.3, 7.5, 7.6, 7.7, 7.11, 16.4**
@@ -238,7 +238,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Property 7: Slower package never prevents earlier-ready package emission**
     - **Validates: Requirements 7.2, 7.3, 7.9, 7.10, 10.6, 16.3**
 
-  - [ ] 8.9 Write property test for exactly-once terminal accounting
+  - [x] 8.9 Write property test for exactly-once terminal accounting
     - Add `packages/core/src/scanner/terminal-accounting.pbt.test.ts`, at least 100 runs, generating prod/dev duplicates, success/error branches, and completion permutations.
     - **Property 8: Exactly one terminal event per direct dependency**
     - **Validates: Requirements 10.4, 10.5, 10.9, 16.2**

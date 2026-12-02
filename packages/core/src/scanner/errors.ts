@@ -32,7 +32,8 @@ export type ScanInputErrorCode =
   | 'local-path-not-found'
   | 'local-path-not-directory'
   | 'local-path-symlink'
-  | 'invalid-github-repository';
+  | 'invalid-github-repository'
+  | 'local-not-supported-yet';
 
 export type ScanLoadingErrorCode =
   | 'file-outside-root'

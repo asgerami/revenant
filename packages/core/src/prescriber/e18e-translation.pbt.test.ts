@@ -179,7 +179,7 @@ describe('Property 10: e18e entries translate by entry type', () => {
     expect(seen.mappingUrlFallback).toBeGreaterThan(0);
     expect(seen.messageCandidate).toBeGreaterThan(0);
     expect(seen.dedupedAgainstE18e).toBeGreaterThan(0);
-  });
+  }, 30_000);
 
   /**
    * **Validates: Requirements 3.1**

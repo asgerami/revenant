@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./wire": {
+      "types": "./dist/scanner/wire.d.ts",
+      "default": "./dist/scanner/wire.js"
     }
   },
   "scripts": {

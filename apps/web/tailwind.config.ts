@@ -14,6 +14,8 @@ const config: Config = {
         'foreground-dimmed': 'var(--foreground-dimmed)',
         'spectral-green': 'var(--spectral-green)',
         border: 'var(--border)',
+        panel: 'var(--panel)',
+        dim: 'var(--foreground-dimmed)',
       },
     },
   },

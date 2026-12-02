@@ -115,18 +115,18 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Add selection tests for every subset/permutation and no-lockfile behavior.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.13, 5.14_
 
-  - [ ] 5.2 Implement modern pnpm root-importer resolution
+  - [x] 5.2 Implement modern pnpm root-importer resolution
     - Update `packages/core/src/lockfile/pnpm.ts` to parse `importers["."]`, require matching direct specifier, extract string/object versions, strip peer-context suffixes only after direct selection, and validate concrete satisfaction with official semver.
     - Keep only unambiguous legacy direct-map compatibility; never guess from packages/snapshots.
     - Add recorded/realistic fixtures and tests for prod/dev entries, scoped names, peer suffixes, duplicate snapshots, mismatch, absent entry, malformed importer, and legacy compatibility.
     - _Requirements: 5.5, 5.6, 5.11, 5.12, 16.13_
 
-  - [ ] 5.3 Implement package-lock v3 root-direct resolution
+  - [x] 5.3 Implement package-lock v3 root-direct resolution
     - Update `packages/core/src/lockfile/npm.ts` to validate lockfile version/shape, confirm the root declaration, and read only the matching direct `packages["node_modules/<name>"]` entry.
     - Add fixtures/tests with scoped dependencies, multiple nested installed versions, mismatch, absent direct entry, malformed root package, and deterministic reordering.
     - _Requirements: 5.5, 5.7, 5.11, 5.12, 16.13_
 
-  - [ ] 5.4 Implement Yarn Classic selectors and Berry rejection
+  - [x] 5.4 Implement Yarn Classic selectors and Berry rejection
     - Update `packages/core/src/lockfile/yarn.ts` to preserve and match exact selectors in quoted/comma-grouped Classic entries and validate the selected concrete version.
     - Detect `__metadata:` and other explicit Berry markers before Classic parsing and return structured unsupported format.
     - Add fixtures/tests for grouped selectors, scoped names, duplicate versions, reordered entries, mismatch, absent selector, malformed Classic, and Berry rejection.
@@ -143,7 +143,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Validates: Requirements 5.5, 5.6, 5.7, 5.8, 5.11, 5.14, 16.13**
 
 - [ ] 6. Resolve only actual published versions
-  - [ ] 6.1 Implement dependency-spec classification and published fallback
+  - [x] 6.1 Implement dependency-spec classification and published fallback
     - Add scanner version-resolution modules that reject tags, npm aliases, Git/HTTP/local/workspace/link and unknown protocols before semver range evaluation.
     - For a lock miss, filter actual npm metadata version keys with official `semver.valid` and `semver.satisfies`, sort with `semver.compare`, and select the lowest actual match; use default prerelease semantics.
     - Reuse the metadata response for npm signals, and distinguish npm 404, retryable npm failure, invalid range, and no actual match.

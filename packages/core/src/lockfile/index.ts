@@ -1,9 +1,13 @@
 // Lockfile selection and compatibility readers.
 
 import type { Dependency } from '../types.js';
-import { parsePnpmLockfile } from './pnpm.js';
-import { parseNpmLockfile } from './npm.js';
-import { parseYarnLockfile } from './yarn.js';
+import { createPnpmResolver, parsePnpmLockfile } from './pnpm.js';
+import { createNpmResolver, parseNpmLockfile } from './npm.js';
+import {
+  createYarnBerryResolver,
+  createYarnClassicResolver,
+  parseYarnLockfile,
+} from './yarn.js';
 
 export type LockfileType = 'pnpm' | 'npm' | 'yarn' | 'none';
 
@@ -179,4 +183,20 @@ export function resolveVersion(
   }
 
   return range;
+}
+
+/** Builds the selector-aware resolver for a selected lockfile. */
+export function createLockfileResolver(selected: SelectedLockfile): DirectLockfileResolver {
+  switch (selected.type) {
+    case 'pnpm':
+      return createPnpmResolver(selected.content);
+    case 'npm':
+      return createNpmResolver(selected.content);
+    case 'yarn-classic':
+      return createYarnClassicResolver(selected.content);
+    case 'yarn-berry':
+      return createYarnBerryResolver();
+    case 'none':
+      return { resolve: () => ({ status: 'absent' }) };
+  }
 }

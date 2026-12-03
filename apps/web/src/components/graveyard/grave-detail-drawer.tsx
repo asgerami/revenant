@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScanResultEvent } from '@revenant/core';
 import { lifecycleStyle } from '@/lib/lifecycle-style';
+import { prefersReducedMotion } from '@/lib/motion';
+import { CountUp } from '../count-up';
 import { PrescriptionList } from '../prescription-list';
 import { SafeLink } from '../safe-link';
 import { StateBadge } from '../state-badge';
@@ -21,7 +23,32 @@ export function GraveDetailDrawer({ result, onClose }: { result: ScanResultEvent
   const drawerRef = useRef<HTMLElement>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
+  const [closing, setClosing] = useState(false);
+  const closedRef = useRef(false);
   const { dependency: dep, signals, verdict } = result;
+
+  // Exit the way it entered, faster than the entrance. onClose runs once, after the
+  // exit animation ends, or after a short fallback if no animationend arrives.
+  const finishClose = useCallback((): void => {
+    if (closedRef.current) return;
+    closedRef.current = true;
+    onClose();
+  }, [onClose]);
+
+  const requestClose = useCallback((): void => {
+    if (prefersReducedMotion()) {
+      finishClose();
+      return;
+    }
+    setClosing(true);
+  }, [finishClose]);
+
+  useEffect(() => {
+    if (!closing) return;
+    const fallback = window.setTimeout(finishClose, 260);
+    return () => window.clearTimeout(fallback);
+  }, [closing, finishClose]);
+
   const style = lifecycleStyle(verdict.state);
   const canResurrect = verdict.state === 'DYING' || verdict.state === 'DEAD' || verdict.state === 'ZOMBIE';
   const npmUrl = `https://www.npmjs.com/package/${packagePath(dep.name)}`;
@@ -36,7 +63,7 @@ export function GraveDetailDrawer({ result, onClose }: { result: ScanResultEvent
     const handleKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        requestClose();
         return;
       }
       if (event.key !== 'Tab' || !drawerRef.current) return;
@@ -63,7 +90,7 @@ export function GraveDetailDrawer({ result, onClose }: { result: ScanResultEvent
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [onClose]);
+  }, [requestClose]);
 
   const copyPrompt = async (): Promise<void> => {
     try {
@@ -75,14 +102,17 @@ export function GraveDetailDrawer({ result, onClose }: { result: ScanResultEvent
   };
 
   return (
-    <div className="grave-drawer-layer">
-      <button className="grave-drawer-backdrop" type="button" aria-label="Close dependency details" onClick={onClose} />
+    <div className={`grave-drawer-layer${closing ? ' is-closing' : ''}`}>
+      <button className="grave-drawer-backdrop" type="button" aria-label="Close dependency details" onClick={requestClose} />
       <section
         ref={drawerRef}
         className={`grave-drawer grave-drawer--${style.token}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
+        onAnimationEnd={(event) => {
+          if (closing && event.target === event.currentTarget) finishClose();
+        }}
       >
         <header className="grave-drawer__header">
           <div>
@@ -93,17 +123,17 @@ export function GraveDetailDrawer({ result, onClose }: { result: ScanResultEvent
               <code>{dep.range}</code>
             </p>
           </div>
-          <button ref={closeRef} type="button" className="grave-drawer__close" onClick={onClose} aria-label="Close dependency details">
+          <button ref={closeRef} type="button" className="grave-drawer__close" onClick={requestClose} aria-label="Close dependency details">
             <span aria-hidden="true">×</span>
           </button>
         </header>
 
         <div className="grave-drawer__scroll">
           <div className="grave-drawer__scene">
-            <GraveVisual state={verdict.state} sizes="(max-width: 640px) 100vw, 520px" />
+            <GraveVisual state={verdict.state} seed={dep.name} sizes="(max-width: 640px) 100vw, 520px" />
             <div className="grave-drawer__verdict">
               <StateBadge state={verdict.state} />
-              <p><strong>{verdict.score}</strong><span>/100 health</span></p>
+              <p><strong><CountUp value={verdict.score} duration={700} /></strong><span>/100 health</span></p>
             </div>
           </div>
 

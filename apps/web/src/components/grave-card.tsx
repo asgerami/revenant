@@ -30,7 +30,7 @@ export function GraveCard({
         aria-label={`Open evidence for ${dependency.name}, ${style.label}, health ${r.verdict.score} out of 100`}
       >
         <div className="grave-plot__ground">
-          <GraveVisual state={r.verdict.state} />
+          <GraveVisual state={r.verdict.state} seed={dependency.name} />
           <span className="grave-plot__inspect" aria-hidden="true">Inspect evidence</span>
         </div>
         <div className="grave-plot__content">
@@ -55,6 +55,27 @@ export function GraveCard({
         </div>
       </button>
     </li>
+  );
+}
+
+/** Unfilled plots shown while the scan streams, marking where the next graves will rise. */
+export function PendingPlots({ count }: { count: number }): React.ReactElement {
+  return (
+    <>
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index} className="grave-plot grave-plot--pending" aria-hidden="true">
+          <div className="pending-plot__ground">
+            <span className="pending-plot__stone" />
+            <span className="pending-plot__shimmer" />
+          </div>
+          <div className="pending-plot__content">
+            <span className="pending-plot__line pending-plot__line--title" />
+            <span className="pending-plot__line pending-plot__line--meta" />
+            <span className="pending-plot__line pending-plot__line--badge" />
+          </div>
+        </li>
+      ))}
+    </>
   );
 }
 

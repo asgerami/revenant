@@ -16,6 +16,7 @@ export function CemeteryLoading({ empty = false }: { empty?: boolean }): React.R
           <path d="M-70 184c153-27 244 13 374-5 172-23 292 23 523-1" />
         </g>
       </svg>
+      {!empty && <span className="cemetery-loading__lantern" aria-hidden="true" />}
       <div className="cemetery-loading__copy">
         <p className="eyebrow">{empty ? 'The grounds are quiet' : 'Surveying the grounds'}</p>
         <h2>{empty ? 'No dependencies found' : 'Reading the manifest and gathering evidence'}</h2>

@@ -16,7 +16,8 @@ import {
 } from '@/lib/scan-reducer';
 import { useScan } from '@/lib/use-scan';
 import { BadgeSnippet } from './badge-snippet';
-import { ErrorCard, GraveCard } from './grave-card';
+import { CountUp } from './count-up';
+import { ErrorCard, GraveCard, PendingPlots } from './grave-card';
 import { GraveyardTable } from './graveyard-table';
 import { CemeteryLoading } from './graveyard/cemetery-loading';
 import { GraveDetailDrawer } from './graveyard/grave-detail-drawer';
@@ -120,7 +121,10 @@ export function Graveyard({
         <div className="graveyard-header__repo">
           <p className="eyebrow">Repository graveyard</p>
           <h1>{owner}/<wbr />{repo}</h1>
-          <p className="graveyard-header__status">{status}</p>
+          <p className={`graveyard-header__status${loading ? ' is-scanning' : ''}`}>
+            {loading && <span className="scan-pulse" aria-hidden="true" />}
+            {status}
+          </p>
         </div>
         <section className="graveyard-health" aria-labelledby="graveyard-health-heading">
           <div className="graveyard-health__score">
@@ -136,7 +140,7 @@ export function Graveyard({
               const style = lifecycleStyle(stateName);
               return (
                 <li key={stateName} className={`graveyard-count graveyard-count--${style.token}`}>
-                  <span className="graveyard-count__number">{counts[stateName]}</span>
+                  <CountUp className="graveyard-count__number" value={counts[stateName]} />
                   <span className="graveyard-count__copy"><strong>{style.label}</strong><small>{COUNT_EXPLANATION[stateName]}</small></span>
                 </li>
               );
@@ -205,6 +209,7 @@ export function Graveyard({
           ) : (
             <ErrorCard key={`${event.dependency.name}-${event.stage}-${index}`} e={event} />
           ))}
+          {loading && <PendingPlots count={3 - (plots.length % 3)} />}
         </ul>
       ))}
 

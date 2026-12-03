@@ -9,7 +9,34 @@ const MCP_PACKAGE = 'https://www.npmjs.com/package/revenant-mcp';
 const DEFAULT_TITLE = 'Revenant — Dependency afterlife intelligence';
 const DESCRIPTION = 'Find stalled, vulnerable, deprecated, and archived npm dependencies, then get a test-verified path to replace them.';
 
+const PRODUCTION_URL = 'https://revenant-jet.vercel.app';
+
+/**
+ * Absolute base for share-image URLs, read server-side from NEXT_APP_URL.
+ * A missing or malformed value falls back to production, and so does a localhost value
+ * in a Vercel production build, which would otherwise point link previews at a dev machine.
+ */
+function appUrl(): URL {
+  const fallback = new URL(PRODUCTION_URL);
+  let url: URL;
+  try {
+    url = new URL(process.env.NEXT_APP_URL || PRODUCTION_URL);
+  } catch {
+    return fallback;
+  }
+  if (process.env.VERCEL_ENV === 'production' && /^(localhost|127\.0\.0\.1)$/.test(url.hostname)) return fallback;
+  return url;
+}
+
+const SHARE_IMAGE = {
+  url: '/og.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'A moonlit Revenant cemetery: a living tree, a mossy stone, a cracked stone, a skull tombstone and a zombie rising.',
+};
+
 export const metadata: Metadata = {
+  metadataBase: appUrl(),
   title: {
     default: DEFAULT_TITLE,
     template: '%s · Revenant',
@@ -22,11 +49,13 @@ export const metadata: Metadata = {
     siteName: 'Revenant',
     title: DEFAULT_TITLE,
     description: DESCRIPTION,
+    images: [SHARE_IMAGE],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: DEFAULT_TITLE,
     description: DESCRIPTION,
+    images: [SHARE_IMAGE.url],
   },
 };
 

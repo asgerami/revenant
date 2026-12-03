@@ -452,6 +452,19 @@ export async function* scanLoadedRepository(
   const processDependency = async (input: (typeof manifest.dependencies)[number]): Promise<void> => {
     if (stopped()) return;
     const base = { name: input.name, range: input.range, kind: input.kind };
+    // Classify the declared spec first: a local path, git URL or alias is unsupported
+    // regardless of what the lockfile holds, and must not be blamed on the lockfile.
+    const declared = classifyDependencySpec(input.range);
+    if (declared.kind === 'unsupported') {
+      emitError(
+        base,
+        'version-resolution',
+        declared.code,
+        `Unsupported dependency spec "${input.range}" (${declared.reason}).`,
+        false
+      );
+      return;
+    }
     const lock = resolver
       ? resolver.resolve(base)
       : ({ status: 'error', code: 'malformed-lockfile', message: resolverFailure ?? 'Lockfile unreadable' } as const);

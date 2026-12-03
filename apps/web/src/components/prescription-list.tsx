@@ -2,107 +2,110 @@ import type { Prescription, PrescriptionResult } from '@revenant/core';
 import { SafeLink } from './safe-link';
 import { StateBadge } from './state-badge';
 
-const KIND_LABEL: Record<Prescription['kind'], string> = {
-  upgrade: 'Upgrade',
-  removal: 'Remove',
-  native: 'Use a built-in',
-  snippet: 'Inline a snippet',
-  npm: 'Switch package',
-  fork: 'No replacement',
+const KIND_META: Record<Prescription['kind'], { label: string; mark: string }> = {
+  upgrade: { label: 'Upgrade', mark: '↑' },
+  removal: { label: 'Remove', mark: '−' },
+  native: { label: 'Use a built-in', mark: '{}' },
+  snippet: { label: 'Inline a snippet', mark: '</>' },
+  npm: { label: 'Switch package', mark: 'npm' },
+  fork: { label: 'Maintain a fork', mark: 'Y' },
 };
 
-function Body({ p }: { p: Prescription }): React.ReactElement {
-  switch (p.kind) {
+function PrescriptionBody({ prescription }: { prescription: Prescription }): React.ReactElement {
+  switch (prescription.kind) {
     case 'upgrade':
       return (
         <p>
-          Upgrade to <code>{p.toVersion}</code>. Fixes {p.fixes.length} advisor{p.fixes.length === 1 ? 'y' : 'ies'}
-          {p.fixes.length > 0 ? ` (${p.fixes.join(', ')})` : ''}
-          {p.unfixed.length > 0 ? `; still unfixed: ${p.unfixed.join(', ')}` : ''}.
+          Upgrade to <code>{prescription.toVersion}</code>. Fixes{' '}
+          {prescription.fixes.length === 0 ? 'no listed advisories' : prescription.fixes.join(', ')}.
+          {prescription.unfixed.length > 0 && <> Still unfixed: {prescription.unfixed.join(', ')}.</>}
         </p>
       );
     case 'removal':
-      return (
-        <p>
-          {p.description} <SafeLink href={p.docsUrl}>Docs</SafeLink>
-        </p>
-      );
+      return <p>{prescription.description} <SafeLink href={prescription.docsUrl}>Documentation</SafeLink></p>;
     case 'native':
       return (
-        <p>
-          Use <code>{p.api}</code>. {p.description ?? ''}{' '}
-          {p.engines.length > 0 && (
-            <span className="text-dim">
-              Needs {p.engines.map((e) => `${e.engine}${e.minVersion ? ` ≥ ${e.minVersion}` : ''}${e.maxVersion ? ` ≤ ${e.maxVersion}` : ''}`).join(', ')}.{' '}
-            </span>
+        <div>
+          <p>Use <code>{prescription.api}</code>. {prescription.description ?? ''} <SafeLink href={prescription.docsUrl}>Documentation</SafeLink></p>
+          {prescription.engines.length > 0 && (
+            <p className="prescription-card__meta">
+              Runtime support: {prescription.engines.map((engine) =>
+                `${engine.engine}${engine.minVersion ? ` ≥ ${engine.minVersion}` : ''}${engine.maxVersion ? ` ≤ ${engine.maxVersion}` : ''}`
+              ).join(', ')}
+            </p>
           )}
-          <SafeLink href={p.docsUrl}>Docs</SafeLink>
-        </p>
+        </div>
       );
     case 'snippet':
       return (
         <div>
-          <p>
-            {p.description} <SafeLink href={p.docsUrl}>Docs</SafeLink>
-          </p>
-          {p.example && (
-            <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-black/40 p-3 text-xs">
-              <code>{p.example}</code>
-            </pre>
-          )}
+          <p>{prescription.description} <SafeLink href={prescription.docsUrl}>Documentation</SafeLink></p>
+          {prescription.example && <pre className="prescription-snippet" tabIndex={0}><code>{prescription.example}</code></pre>}
         </div>
       );
     case 'npm':
       return (
-        <div className="space-y-1">
-          <p className="flex flex-wrap items-center gap-2">
-            <code>
-              {p.packageName}@{p.version}
-            </code>
-            <StateBadge state={p.verdict.state} />
-            <span className="text-dim">health {p.verdict.score}/100</span>
-            {p.weeklyDownloads !== null && (
-              <span className="text-dim">{p.weeklyDownloads.toLocaleString('en-US')} downloads/week</span>
-            )}
+        <div>
+          <div className="prescription-candidate">
+            <code>{prescription.packageName}@{prescription.version}</code>
+            <StateBadge state={prescription.verdict.state} />
+          </div>
+          <p className="prescription-card__meta">
+            Candidate health {prescription.verdict.score}/100 ·{' '}
+            {prescription.weeklyDownloads === null
+              ? 'weekly downloads unknown'
+              : `${prescription.weeklyDownloads.toLocaleString('en-US')} weekly downloads`}
           </p>
-          <p>
-            <SafeLink href={p.docsUrl}>Docs</SafeLink>
-          </p>
+          <SafeLink href={prescription.docsUrl}>Package documentation</SafeLink>
         </div>
       );
     case 'fork':
-      return <p>{p.message}.</p>;
+      return <p>{prescription.message}. A maintained replacement was not available.</p>;
   }
 }
 
 export function PrescriptionList({ result }: { result: PrescriptionResult }): React.ReactElement {
   const { prescriptions, rejected, complete } = result;
   return (
-    <div className="space-y-3">
-      {prescriptions.length === 0 && <p className="text-dim">No prescriptions.</p>}
-      <ul className="space-y-3">
-        {prescriptions.map((p, i) => (
-          <li key={i} className="rounded-md border border-border bg-black/20 p-3 text-sm">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-dim">{KIND_LABEL[p.kind]}</p>
-            <Body p={p} />
-            <p className="mt-2 text-xs text-dim">Why: {p.reason}</p>
-          </li>
-        ))}
-      </ul>
+    <div className="prescription-list">
+      {prescriptions.length === 0 && <p className="prescription-empty">No migration prescription is needed or available.</p>}
+      {prescriptions.length > 0 && (
+        <ol>
+          {prescriptions.map((prescription, index) => {
+            const meta = KIND_META[prescription.kind];
+            return (
+              <li key={`${prescription.kind}-${index}`} className="prescription-card">
+                <div className="prescription-card__rank" aria-label={`Rank ${index + 1}`}>{index + 1}</div>
+                <div className="prescription-card__body">
+                  <div className="prescription-card__heading">
+                    <span className="prescription-card__mark" aria-hidden="true">{meta.mark}</span>
+                    <h4>{meta.label}</h4>
+                    <span>{prescription.source}</span>
+                  </div>
+                  <PrescriptionBody prescription={prescription} />
+                  <p className="prescription-card__reason"><strong>Why:</strong> {prescription.reason}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
       {rejected.length > 0 && (
-        <div className="text-xs text-dim">
-          <p className="font-semibold">Candidates we ruled out</p>
-          <ul className="list-disc pl-5">
-            {rejected.map((r, i) => (
-              <li key={i}>
-                <code>{r.packageName}</code> ({r.reason}): {r.detail}
+        <details className="rejected-candidates">
+          <summary>Rejected candidates ({rejected.length})</summary>
+          <ul>
+            {rejected.map((candidate, index) => (
+              <li key={`${candidate.packageName}-${index}`}>
+                <code>{candidate.packageName}</code>
+                <span>{candidate.reason} · {candidate.source}</span>
+                <p>{candidate.detail}</p>
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
       {!complete && (
-        <p className="text-xs text-amber-300">Replacement lookup was incomplete, so this list may be missing options.</p>
+        <p className="prescription-incomplete">Replacement lookup was incomplete. Other migration paths may exist.</p>
       )}
     </div>
   );

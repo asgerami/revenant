@@ -147,7 +147,7 @@ I did not create custom agents; there is no `.kiro/agents/` folder. Kiro's built
 On December 3, Kiro rehearsed the `resurrect` skill on [`resurrect-me`](demo-script.md), a small API client built on `request@2.88.2` with 9 tests against a local server. It followed the skill step by step, calling `revenant-mcp` 0.1.1 over stdio:
 
 1. **Baseline.** `verify_migration` passed 9 tests with 0 failures, in 729 ms.
-2. **Verdict.** `scan_repo` classified `request@2.88.2` as ZOMBIE, 5/100. It is deprecated, has an unfixed `GHSA-p8p7-x288-28g6`, and still gets 13,031,180 downloads a week.
+2. **Verdict.** `scan_repo` classified `request@2.88.2` as ZOMBIE, 5/100 with a GitHub token. Without one, as in the video, GitHub data is unavailable, so the "no commits in 2 years" penalty is skipped and the score is 15/100. It is deprecated, has an unfixed `GHSA-p8p7-x288-28g6`, and still gets 13,031,180 downloads a week.
 3. **Replacement.** `get_replacements` ranked native `fetch` first, then `ofetch` and `ky`, both ALIVE.
 4. **Call sites.** `find_usages` found exactly two: `src/github.js:3` and `src/health.js:3`.
 5. **Migration.** Both files moved to `fetch` on the branch `revenant/request-to-fetch`, and `npm uninstall request` took `node_modules` from 47 packages to 0.

@@ -13,7 +13,7 @@ The submitted Kiro rehearsal used a real project on `request@2.88.2`:
 | Step | Result |
 |---|---|
 | Baseline | 9 tests passed, 0 failed |
-| Scan | ZOMBIE, 5/100; deprecated, unfixed vulnerability, about 13 million weekly downloads |
+| Scan | ZOMBIE; deprecated, unfixed vulnerability, about 13 million weekly downloads. Score 5/100 with GitHub data, 15/100 without a GitHub token (the demo video run) |
 | Prescription | Native `fetch` first; `ofetch` and `ky` as maintained package alternatives |
 | Usage search | Two call sites found |
 | Migration | Both files moved to `fetch`; `request` removed |

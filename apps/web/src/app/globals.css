@@ -2531,7 +2531,8 @@ input {
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
 }
 
-.grave-drawer__verdict p span {
+/* Direct child only: the animated score inside <strong> is also a span. */
+.grave-drawer__verdict p > span {
   color: #a3a8b3;
   font-size: 0.7rem;
   letter-spacing: 0.05em;

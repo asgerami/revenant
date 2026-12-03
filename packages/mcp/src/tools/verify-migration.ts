@@ -124,7 +124,13 @@ class Collector {
     const mp = /^\s*(\d+)\s+passing\b/.exec(l);
     if (mp) { this.passed = Number(mp[1]); this.failed ??= 0; return; }
     const mf = /^\s*(\d+)\s+failing\b/.exec(l);
-    if (mf) { this.failed = Number(mf[1]); this.passed ??= 0; }
+    if (mf) { this.failed = Number(mf[1]); this.passed ??= 0; return; }
+    // node:test spec reporter: "ℹ pass 9" / "ℹ fail 0"; TAP reporter: "# pass 9" / "# fail 0"
+    const nt = /^\s*(?:ℹ|#)\s+(pass|fail)\s+(\d+)\s*$/.exec(l);
+    if (nt) {
+      if (nt[1] === 'pass') { this.passed = Number(nt[2]); this.failed ??= 0; }
+      else { this.failed = Number(nt[2]); this.passed ??= 0; }
+    }
   }
 }
 

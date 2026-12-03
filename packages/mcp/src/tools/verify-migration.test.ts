@@ -48,6 +48,15 @@ describe('verifyMigration with fake runner', () => {
     expect((await verifyMigration({ path: dir, runner: fake({ out: '  5 passing (20ms)\n  1 failing\n' }).runner })).counts).toEqual({ passed: 5, failed: 1 });
     expect((await verifyMigration({ path: dir, runner: fake({ out: 'hello' }).runner })).counts).toEqual({ passed: null, failed: null });
   });
+
+  it('parses node:test spec and TAP summaries', async () => {
+    const spec = 'ℹ tests 9\nℹ suites 2\nℹ pass 8\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\n';
+    expect((await verifyMigration({ path: dir, runner: fake({ out: spec, code: 1 }).runner })).counts).toEqual({ passed: 8, failed: 1 });
+    const tap = 'TAP version 13\nok 1 - a\n1..9\n# tests 9\n# pass 9\n# fail 0\n# duration_ms 372\n';
+    expect((await verifyMigration({ path: dir, runner: fake({ out: tap }).runner })).counts).toEqual({ passed: 9, failed: 0 });
+    // node:test's other summary lines and test titles that mention "pass" are not counts
+    expect((await verifyMigration({ path: dir, runner: fake({ out: '  ✔ should pass 3 checks\nℹ tests 3\n' }).runner })).counts).toEqual({ passed: null, failed: null });
+  });
   it('kills and reports timeout', async () => {
     const f = fake({ hang: true });
     const r = await verifyMigration({ path: dir, runner: f.runner, timeoutMs: 50 });

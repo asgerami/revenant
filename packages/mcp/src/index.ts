@@ -103,7 +103,7 @@ export function createServer(deps: ServerDeps = {}): Server {
       }),
   };
 
-  const server = new Server({ name: 'revenant-mcp', version: '0.1.0' }, { capabilities: { tools: {} } });
+  const server = new Server({ name: 'revenant-mcp', version: '0.1.1' }, { capabilities: { tools: {} } });
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: [...TOOL_DEFINITIONS] }));
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const handler = Object.hasOwn(handlers, request.params.name) ? handlers[request.params.name] : undefined;

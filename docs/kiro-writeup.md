@@ -10,7 +10,7 @@ At a glance:
 | Numbered acceptance criteria | 287 (41 + 91 + 155) |
 | Correctness properties in the designs | 45 (15 + 16 + 14) |
 | fast-check property test files | 29 |
-| Tests | 746 (core 651 in 69 files, web 53, MCP 42) |
+| Tests | 747 (core 651 in 69 files, web 53, MCP 43) |
 | Agent hooks | 6 |
 | Steering files | 6 |
 

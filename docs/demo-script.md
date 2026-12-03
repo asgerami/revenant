@@ -6,8 +6,8 @@ The narration is about 400 words, which is under 3 minutes at a calm pace. Recor
 
 - [ ] **Warm the cache.** Open https://revenant-jet.vercel.app/r/request/request once, about 10 minutes before recording, so the scan resolves in a few seconds. Leave `webpack/webpack-cli` cold if you want to show graves rising one by one.
 - [ ] **Set up the browser.** Use 1920x1080 or 1440x900 at 100% zoom, hide the bookmarks bar, close other tabs, and turn on "Do not disturb".
-- [ ] **Prepare Kiro.** Install the Revenant power from `https://github.com/asgerami/revenant/tree/main/power`. Open a small project that depends on `request` and has a passing `npm test`. Check that `npx -y revenant-mcp` starts in that project.
-- [ ] **Do a dry run** of "resurrect my dead dependencies" first, then reset the project with `git checkout . && git clean -fd`.
+- [ ] **Prepare Kiro.** Install the Revenant power from `https://github.com/asgerami/revenant/tree/main/power`. Open the rehearsal project `~/Downloads/resurrect-me`. It is a small API client on `request@2.88.2`, and `npm test` passes 9 tests against a local server, with no network needed.
+- [ ] **Do a dry run** of "resurrect my dead dependencies" first. Then reset with `git checkout main && git branch -D revenant/request-to-fetch && npm install`.
 - [ ] **Check the current rules** on the Kiroween 2026 Devpost page for where to host the video and its length limit.
 
 ## Shot list

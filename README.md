@@ -140,7 +140,7 @@ Requires Node.js 20.19 or later and pnpm.
 
 ```bash
 pnpm install
-pnpm test        # 746 tests: core 651, web 53, mcp 42
+pnpm test        # 747 tests: core 651, web 53, mcp 43
 pnpm typecheck
 pnpm build
 pnpm dev         # http://localhost:3000

@@ -446,11 +446,47 @@ input {
   box-shadow: 0 34px 100px rgba(0, 2, 9, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
-.cemetery-scene {
+/* Raster cemetery art: fixed aspect ratio prevents layout shift while it loads. */
+.cemetery-art {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 5 / 3;
+  border-radius: 0.9rem;
+  background: #0a0c15;
+  box-shadow: inset 0 0 0 1px rgba(160, 172, 198, 0.08);
+}
+
+.cemetery-art__img {
   display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Two slow, offset fog bands drifting across the ground line. */
+.cemetery-art__fog,
+.grave-visual__fog {
+  position: absolute;
+  inset: auto -20% 4% -20%;
+  height: 34%;
+  background:
+    radial-gradient(ellipse 30% 55% at 25% 60%, rgba(186, 198, 222, 0.16), transparent 70%),
+    radial-gradient(ellipse 26% 45% at 70% 50%, rgba(186, 198, 222, 0.12), transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+  animation: art-fog 18s ease-in-out infinite alternate;
+}
+
+.cemetery-art__fog--far {
+  bottom: 18%;
+  opacity: 0.7;
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes art-fog {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
 }
 
 .scene-legend {
@@ -641,9 +677,25 @@ input {
 
 .lifecycle-plot-art {
   display: block;
+  overflow: hidden;
   width: 100%;
-  height: auto;
+  aspect-ratio: 5 / 3;
   margin: 0 auto 1.25rem;
+  border-radius: 0.6rem;
+  background: #0a0c15;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--plot-color) 22%, transparent);
+}
+
+.lifecycle-plot-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+
+.lifecycle-plot:hover .lifecycle-plot-art img {
+  transform: scale(1.04);
 }
 
 .lifecycle-plot-label {
@@ -1727,11 +1779,27 @@ input {
 }
 
 .grave-visual {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 5 / 3;
+  color: var(--plot-state);
+  background: #0a0c15;
+}
+
+.grave-visual__img {
   display: block;
   width: 100%;
-  height: auto;
-  min-height: 12.5rem;
-  color: var(--plot-state);
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease, filter 400ms ease;
+}
+
+.grave-plot__button:hover .grave-visual__img,
+.grave-plot__button:focus-visible .grave-visual__img {
+  transform: scale(1.04);
+  filter: brightness(1.1);
 }
 
 .grave-visual__horizon { fill: #171b27; }

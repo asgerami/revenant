@@ -100,7 +100,7 @@ export function GraveDetailDrawer({ result, onClose }: { result: ScanResultEvent
 
         <div className="grave-drawer__scroll">
           <div className="grave-drawer__scene">
-            <GraveVisual state={verdict.state} />
+            <GraveVisual state={verdict.state} sizes="(max-width: 640px) 100vw, 520px" />
             <div className="grave-drawer__verdict">
               <StateBadge state={verdict.state} />
               <p><strong>{verdict.score}</strong><span>/100 health</span></p>

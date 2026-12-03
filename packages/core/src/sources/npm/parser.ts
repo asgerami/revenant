@@ -58,6 +58,17 @@ export function parseNpmLatest(latest: NpmLatestMetadata): { repoUrl: string | n
     url = url.replace('git://', 'https://');
   }
 
+  // Drop a branch/commit fragment (`...repo.git#main`) before stripping `.git`,
+  // otherwise the repository name keeps the suffix and GitHub reports it as missing.
+  const hash = url.indexOf('#');
+  if (hash !== -1) {
+    url = url.slice(0, hash);
+  }
+
+  if (url.endsWith('/')) {
+    url = url.slice(0, -1);
+  }
+
   if (url.endsWith('.git')) {
     url = url.slice(0, -4);
   }

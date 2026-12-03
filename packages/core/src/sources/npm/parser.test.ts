@@ -90,6 +90,26 @@ describe('npm parser', () => {
       expect(result.repoUrl).toBe('https://github.com/user/repo');
     });
 
+    it('should drop a branch fragment before stripping .git (puppeteer)', () => {
+      const latest: NpmLatestMetadata = {
+        name: 'puppeteer',
+        version: '1.0.0',
+        repository: { type: 'git', url: 'git+https://github.com/puppeteer/puppeteer.git#main' },
+      };
+
+      expect(parseNpmLatest(latest).repoUrl).toBe('https://github.com/puppeteer/puppeteer');
+    });
+
+    it('should drop a trailing slash', () => {
+      const latest: NpmLatestMetadata = {
+        name: 'test',
+        version: '1.0.0',
+        repository: 'https://github.com/user/repo/',
+      };
+
+      expect(parseNpmLatest(latest).repoUrl).toBe('https://github.com/user/repo');
+    });
+
     it('should handle missing repository', () => {
       const latest: NpmLatestMetadata = {
         name: 'test',

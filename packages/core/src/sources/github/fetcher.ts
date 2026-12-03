@@ -42,8 +42,9 @@ export function parseGitHubUrl(url: string): { owner: string; name: string } | n
     if (parts.length < 2) return null;
 
     const owner = parts[0];
-    const name = parts[1];
-    
+    // Defensive: a repository URL may still carry `.git` (e.g. `repo.git#main`).
+    const name = parts[1]?.replace(/\.git$/, '');
+
     if (!owner || !name) return null;
 
     return { owner, name };

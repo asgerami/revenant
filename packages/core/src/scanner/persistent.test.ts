@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JsonValue, PersistentCache } from '../cache.js';
-import type { ScanEvent, ScanSummary } from '../types.js';
+import type { ScanEvent } from '../types.js';
 import { MemoryCache } from '../cache.js';
 import { scanLoadedRepository } from './engine.js';
 import {
@@ -36,7 +36,7 @@ async function run(persistentCache: PersistentCache<JsonValue>) {
   const events: ScanEvent[] = [];
   for (;;) {
     const r = await gen.next();
-    if (r.done) return { events, summary: r.value as ScanSummary, stats };
+    if (r.done) return { events, summary: r.value, stats };
     events.push(r.value);
   }
 }

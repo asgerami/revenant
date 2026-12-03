@@ -77,7 +77,7 @@ export async function fetchOSVVulnerabilityById(
       throw new Error(`OSV API returned ${response.status} for ${id}`);
     }
 
-    const data = (await response.json()) as unknown;
+    const data = await response.json();
     if (
       typeof data !== 'object' ||
       data === null ||
@@ -318,7 +318,7 @@ export async function fetchOSVVulnerabilitiesBatchDetailed(
           }),
         });
         if (!res.ok) throw new Error(`OSV API returned ${res.status}`);
-        return (await res.json()) as unknown;
+        return await res.json();
       }, { ...retry, signal });
     } catch (error) {
       const o = errorToOutcome<OSVVulnerability[]>(error, signal);
@@ -336,7 +336,9 @@ export async function fetchOSVVulnerabilitiesBatchDetailed(
       const vulns = slot.vulns ?? [];
       if (
         !Array.isArray(vulns) ||
-        vulns.some((v) => typeof v !== 'object' || v === null || typeof v.id !== 'string')
+        vulns.some(
+          (v: unknown) => typeof v !== 'object' || v === null || typeof (v as { id?: unknown }).id !== 'string'
+        )
       ) {
         out.set(key, sourceError(`OSV querybatch result for ${key} is malformed`, false));
         return;

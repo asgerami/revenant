@@ -6,7 +6,6 @@ describe('classifyState', () => {
   const now = new Date('2024-01-01T00:00:00Z');
   const recentDate = new Date('2023-06-01T00:00:00Z'); // ~7 months ago
   const staleDate = new Date('2021-12-01T00:00:00Z'); // ~2 years ago
-  const veryStaleDate = new Date('2019-01-01T00:00:00Z'); // ~5 years ago
 
   const baseSignals: PackageSignals = {
     name: 'test-package',

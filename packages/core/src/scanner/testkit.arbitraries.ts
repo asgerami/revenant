@@ -94,7 +94,7 @@ export function makeFakes(config: FakeConfig) {
           name,
           'dist-tags': { latest: versions[versions.length - 1] as string },
           versions: Object.fromEntries(
-            versions.map((v) => [v, p.deprecated?.[v] ? { deprecated: p.deprecated[v] as string } : {}])
+            versions.map((v) => [v, p.deprecated?.[v] ? { deprecated: p.deprecated[v] } : {}])
           ),
           time: { modified: '2024-12-01T00:00:00.000Z' },
         };

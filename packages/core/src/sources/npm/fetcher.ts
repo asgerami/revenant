@@ -94,7 +94,7 @@ export async function fetchNpmMetadata(
       );
     }
 
-    const body = (await response.json()) as unknown;
+    const body = await response.json();
     if (
       !isObject(body) ||
       !isObject(body['dist-tags']) ||
@@ -132,7 +132,7 @@ export async function fetchNpmLatest(
       );
     }
 
-    const body = (await response.json()) as unknown;
+    const body = await response.json();
     if (!isObject(body) || typeof body['version'] !== 'string') {
       throw new NpmMalformedError(`npm latest for ${packageName} is malformed`);
     }

@@ -83,6 +83,8 @@ export function buildEnv(ignoreScripts = false, source: NodeJS.ProcessEnv = proc
   return env;
 }
 
+// Matching the ESC control character is the point: ANSI colour codes are stripped from test output.
+// eslint-disable-next-line no-control-regex
 const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
 
 class Collector {
@@ -184,6 +186,8 @@ export async function verifyMigration(input: {
   return new Promise<VerifyResult>((resolve) => {
     let done = false;
     let timedOut = false;
+    // Declared before `finish` (which clears it) and assigned once the child is running.
+    // eslint-disable-next-line prefer-const
     let timer: NodeJS.Timeout | undefined;
     const finish = (exitCode: number | null) => {
       if (done) return;

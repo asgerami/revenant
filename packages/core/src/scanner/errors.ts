@@ -85,6 +85,8 @@ const SECRET_FIELD =
   /\b(github[_-]?token|access[_-]?token|x-api-key|api[_-]?key|client[_-]?secret)(["']?\s*[:=]\s*["']?)[^,\s;}"']+/giu;
 const SECRET_QUERY_PARAMETER =
   /([?&](?:access_token|token|api_key|key|client_secret)=)[^&#\s]*/giu;
+// Matching control characters is the point: they are stripped from untrusted text.
+// eslint-disable-next-line no-control-regex
 const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/gu;
 
 /**

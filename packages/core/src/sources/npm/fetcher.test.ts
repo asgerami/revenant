@@ -52,7 +52,7 @@ describe('npm fetcher', () => {
     expect(caught).toBeInstanceOf(NpmNotFoundError);
     expect((caught as NpmNotFoundError).packageName).toBe('day.js');
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe(notFoundDayJs.url);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(notFoundDayJs.url);
   });
 
   it('throws NpmNotFoundError from fetchNpmLatest on 404 without retrying', async () => {

@@ -40,10 +40,10 @@ describe('OSV parser', () => {
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
       expect(result.vulns).toHaveLength(1);
-      expect(result.vulns[0].id).toBe('GHSA-1234-5678-9abc');
-      expect(result.vulns[0].severity).toBe('HIGH');
-      expect(result.vulns[0].hasFix).toBe(true);
-      expect(result.vulns[0].fixedVersion).toBe('2.0.0');
+      expect(result.vulns[0]?.id).toBe('GHSA-1234-5678-9abc');
+      expect(result.vulns[0]?.severity).toBe('HIGH');
+      expect(result.vulns[0]?.hasFix).toBe(true);
+      expect(result.vulns[0]?.fixedVersion).toBe('2.0.0');
     });
 
     it('should classify CRITICAL severity correctly', () => {
@@ -61,7 +61,7 @@ describe('OSV parser', () => {
 
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
-      expect(result.vulns[0].severity).toBe('CRITICAL');
+      expect(result.vulns[0]?.severity).toBe('CRITICAL');
     });
 
     it('should classify MODERATE severity correctly', () => {
@@ -79,7 +79,7 @@ describe('OSV parser', () => {
 
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
-      expect(result.vulns[0].severity).toBe('MODERATE');
+      expect(result.vulns[0]?.severity).toBe('MODERATE');
     });
 
     it('should classify LOW severity correctly', () => {
@@ -97,7 +97,7 @@ describe('OSV parser', () => {
 
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
-      expect(result.vulns[0].severity).toBe('LOW');
+      expect(result.vulns[0]?.severity).toBe('LOW');
     });
 
     it('should handle vulnerability with no fixed version', () => {
@@ -129,7 +129,7 @@ describe('OSV parser', () => {
 
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
-      expect(result.vulns[0].hasFix).toBe(false);
+      expect(result.vulns[0]?.hasFix).toBe(false);
     });
 
     it('should handle empty vulnerability list', () => {
@@ -150,7 +150,7 @@ describe('OSV parser', () => {
 
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
-      expect(result.vulns[0].severity).toBe('HIGH');
+      expect(result.vulns[0]?.severity).toBe('HIGH');
     });
 
     it('should handle unknown severity', () => {
@@ -162,9 +162,9 @@ describe('OSV parser', () => {
 
       const result = parseOSVVulnerabilities(vulns, 'test-pkg', '1.0.0');
 
-      expect(result.vulns[0].severity).toBe('UNKNOWN');
-      expect(result.vulns[0].hasFix).toBe(false);
-      expect(result.vulns[0].fixedVersion).toBeNull();
+      expect(result.vulns[0]?.severity).toBe('UNKNOWN');
+      expect(result.vulns[0]?.hasFix).toBe(false);
+      expect(result.vulns[0]?.fixedVersion).toBeNull();
     });
   });
 

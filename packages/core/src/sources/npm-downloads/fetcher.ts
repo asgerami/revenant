@@ -43,7 +43,7 @@ export async function fetchNpmDownloads(packageName: string): Promise<number | n
         );
       }
 
-      const data = (await response.json()) as NpmDownloadsResponse;
+      const data = await response.json() as NpmDownloadsResponse;
       return data.downloads;
     });
 
@@ -113,7 +113,7 @@ async function fetchBulkChunk(packageNames: string[]): Promise<Map<string, numbe
         throw new Error(`npm downloads API returned ${response.status}`);
       }
 
-      return (await response.json()) as unknown;
+      return await response.json();
     });
 
     // A one-name chunk gets the single-package shape; the parser handles both
@@ -153,7 +153,7 @@ async function fetchSingleDetailed(
       if (!response.ok) {
         throw new Error(`npm downloads API returned ${response.status} for ${name}`);
       }
-      const data = (await response.json()) as Partial<NpmDownloadsResponse> | null;
+      const data = await response.json() as Partial<NpmDownloadsResponse> | null;
       if (!data || typeof data.downloads !== 'number') {
         throw new Error(`npm downloads response for ${name} is malformed`);
       }
@@ -184,7 +184,7 @@ async function fetchChunkDetailed(
       const url = `https://api.npmjs.org/downloads/point/last-week/${uncached.join(',')}`;
       const response = await fetch(url, { signal: attemptSignal });
       if (!response.ok) throw new Error(`npm downloads API returned ${response.status}`);
-      return (await response.json()) as unknown;
+      return await response.json();
     }, { ...retry, signal });
     const parsed = parseDownloadsResponse(body, uncached);
     for (const name of uncached) {

@@ -166,7 +166,7 @@ describe('Property 10: e18e entries translate by entry type', () => {
           if (fromMessage.some((n) => e18eNames.has(n))) seen.dedupedAgainstE18e++;
         }
       }),
-      { numRuns: 300 }
+      { numRuns: 1500, seed: 20261202 }
     );
 
     // The generators must reach every branch the property describes.

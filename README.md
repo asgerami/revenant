@@ -121,7 +121,7 @@ flowchart LR
 
 ## Built with Kiro
 
-Revenant was built with spec-driven development in Kiro. There are four specs in [`.kiro/specs`](.kiro/specs), with 280+ acceptance criteria and 45 correctness properties. 29 fast-check property tests check those properties, and they caught real bugs. The repo also has six agent hooks, six steering files, and the Revenant power itself. The full write-up is in [docs/kiro-writeup.md](docs/kiro-writeup.md).
+Revenant was built with spec-driven development in Kiro. There are four specs in [`.kiro/specs`](.kiro/specs), with 283 acceptance criteria and 45 correctness properties. 29 fast-check property tests check those properties, and they caught real bugs. The repo also has six agent hooks, six steering files, and the Revenant power itself. The full write-up is in [docs/kiro-writeup.md](docs/kiro-writeup.md).
 
 ## Repository layout
 

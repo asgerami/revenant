@@ -7,7 +7,7 @@ At a glance:
 | | Count |
 |---|---|
 | Specs | 4 (`core-data-sources`, `lifecycle-classifier`, `prescriber`, `scanner`) |
-| Numbered acceptance criteria | 287 (41 + 91 + 155) |
+| Acceptance criteria (SHALL statements) | 283 (41 + 87 + 155) |
 | Correctness properties in the designs | 45 (15 + 16 + 14) |
 | fast-check property test files | 29 |
 | Tests | 747 (core 651 in 69 files, web 53, MCP 43) |
@@ -20,7 +20,7 @@ At a glance:
 |---|---|---|---|
 | `core-data-sources` | design, tasks | (written after the code) | 51 / 0 |
 | `lifecycle-classifier` | requirements, design, tasks | 5 requirements, 41 criteria, 15 properties | 23 / 12 (all 12 optional property tasks) |
-| `prescriber` | requirements, design, tasks | 13 requirements, 91 criteria, 16 properties | 42 / 2 (1 optional) |
+| `prescriber` | requirements, design, tasks | 13 requirements, 87 criteria, 16 properties | 42 / 2 (1 optional) |
 | `scanner` | requirements, design, tasks | 17 requirements, 155 criteria, 14 properties | 26 / 25 |
 
 `core-data-sources` came first and was not spec-driven. I wrote the npm, downloads, GitHub and OSV sources quickly, then asked Kiro to produce a design and task list that documented what already existed. After that I wrote every spec before its code.
@@ -133,13 +133,10 @@ To make it installable from npm, `revenant-mcp` bundles the unpublished `@revena
 - hover zoom on the art only on devices that support hover;
 - reduced-motion handling.
 
-[Amir: add any powers from the Kiro registry you installed, for example Neon.]
-
 ## 7. Kiro IDE vs CLI vs Crew
 
 - **IDE.** All of Revenant was built in the Kiro IDE: writing and reviewing specs, running tasks, hooks on save, and the long visual iteration on the cemetery art.
 - **Crew.** Night Patrol, the weekly patrol that opens resurrection pull requests, is fully designed in `blueprint.md` section 10 but not built. The site labels it "Coming soon".
-- **CLI.** [Amir: add how you used the Kiro CLI, or remove this line.]
 
 ## 8. Custom agents
 
@@ -159,4 +156,4 @@ On December 3, Kiro rehearsed the `resurrect` skill on [`resurrect-me`](demo-scr
 
 The rehearsal found one real bug: `verify_migration` did not read test counts from Node's built-in `node --test` runner. Version 0.1.1 fixes it.
 
-[Amir: add the run from the Kiro IDE with the power installed, the one in the video.]
+After the fix, I installed the power in the Kiro IDE from `https://github.com/asgerami/revenant/tree/main/power` and ran `resurrect my dead dependencies` on the same project. That run is the one in the demo video.

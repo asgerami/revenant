@@ -57,7 +57,7 @@ This is the core of the video, so give it the most time. Speed up the waiting wi
 4. The `.kiro/hooks` folder.
 5. The `npm view` rule in `tech.md`.
 
-**Voice:** "Kiro built Revenant from four specs, with 287 acceptance criteria and 45 correctness properties. Writing the prescriber spec, Kiro found that OSV's batch API returns only IDs, so every vulnerability looked unfixable. We fixed it before writing the code. Twenty-nine property tests run on every change, and they caught real bugs, like a deprecation message made only of whitespace that produced a blank epitaph. Hooks guard dangerous commands and typecheck every turn. And when we pointed Revenant at its own code, it found a zombie: ESLint 8."
+**Voice:** "Kiro built Revenant from four specs, with 283 acceptance criteria and 45 correctness properties. Writing the prescriber spec, Kiro found that OSV's batch API returns only IDs, so every vulnerability looked unfixable. We fixed it before writing the code. Twenty-nine property tests run on every change, and they caught real bugs, like a deprecation message made only of whitespace that produced a blank epitaph. Hooks guard dangerous commands and typecheck every turn. And when we pointed Revenant at its own code, it found a zombie: ESLint 8."
 
 ### 6. Share it (2:30 to 2:50)
 

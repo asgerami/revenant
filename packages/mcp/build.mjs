@@ -2,15 +2,15 @@
 // (which is not published). @revenant/core is inlined from source; its small runtime
 // dependencies and the MCP SDK stay external and are declared in package.json.
 import { build } from 'esbuild';
-import { chmodSync, rmSync } from 'node:fs';
+import { chmodSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outfile = resolve(here, 'dist/index.js');
 
-rmSync(resolve(here, 'dist'), { recursive: true, force: true });
-
+// Overwrite in place. Deleting dist first left a window in which `npm publish` (whose
+// prepublishOnly runs this build) found no bin file and silently dropped `bin` from the manifest.
 await build({
   entryPoints: [resolve(here, 'src/index.ts')],
   outfile,

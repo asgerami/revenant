@@ -5,22 +5,22 @@ description: Add the Revenant dependency graveyard badge to the project README. 
 
 # Badge: show the graveyard in your README
 
-The badge shows the count of dead dependencies for a public GitHub repo, for example "graveyard: 0 dead".
+The badge shows the count of dead dependencies for a public GitHub repo, for example "graveyard: 0 dead". It links to the repo's public graveyard page.
 
 ## Steps
 
 1. Find the GitHub `<owner>/<repo>` from `git remote get-url origin`. If there is no GitHub remote, ask the user for it.
-2. **Ask the user for the deployed Revenant app URL** (for example `https://example.com`, no trailing slash). In the template below `<app-url>` is the host only, so strip the scheme from what they give you. Do not guess it and do not reuse a URL from memory. If they do not have one, stop and say so.
-3. Build this markdown, with `<app-url>`, `<owner>` and `<repo>` filled in:
+2. Use the public Revenant app at `https://revenant-jet.vercel.app`. Use a different URL only if the user says they host their own Revenant deployment; then use exactly what they give you, with no trailing slash.
+3. Build this markdown, with `<owner>` and `<repo>` filled in:
 
 ```markdown
-[![graveyard](https://<app-url>/badge/<owner>/<repo>)](https://<app-url>/r/<owner>/<repo>)
+[![Revenant graveyard](https://revenant-jet.vercel.app/badge/<owner>/<repo>)](https://revenant-jet.vercel.app/r/<owner>/<repo>)
 ```
 
-4. Open `README.md`. If the same badge is already there, say so and change nothing. Otherwise add the line directly under the top-level title, next to any existing badges.
+4. Open `README.md`. If a Revenant badge for the same repo is already there, say so and change nothing. Otherwise add the line directly under the top-level title, next to any existing badges.
 5. Show the diff. Do not commit unless the user asks.
 
 ## Notes
 
-- The badge covers public GitHub repos only.
+- The badge covers public GitHub repos only. For a private or missing repo it reads "graveyard: unknown". Tell the user that and stop unless they still want it.
 - The badge image is cached for about 6 hours, so a change may take that long to show.

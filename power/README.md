@@ -9,8 +9,10 @@ Most dead packages have no CVE, so vulnerability scanners miss them. Revenant cl
 This power follows the [Agent Plugins](https://kiro.dev/docs/powers/create/) format.
 
 1. Open Kiro, then the Powers panel, then **Add Custom Power**.
-2. Choose **Import power from GitHub** and enter `https://github.com/asgerami/revenant`, or choose **Import power from a folder** and select this `power/` directory.
-3. Node.js with `npx` must be on your PATH. The MCP server starts with `npx -y revenant-mcp` and is downloaded on first use.
+2. Choose **Import power from a repository URL** (named **Import power from GitHub** before Kiro IDE 1.4.236) and enter `https://github.com/asgerami/revenant/tree/main/power`. Or clone the repo, choose **Import power from a folder**, and select this `power/` directory.
+3. Node.js 20.10 or later with `npx` must be on your PATH. The MCP server starts with `npx -y revenant-mcp` and is downloaded on first use.
+
+Prefer to look before you install? Scan any public repo at [revenant-jet.vercel.app](https://revenant-jet.vercel.app).
 
 Kiro renames the server when it installs the power (for example to `power-revenant-revenant`).
 

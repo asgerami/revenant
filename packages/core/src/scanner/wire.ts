@@ -341,7 +341,7 @@ function summaryWire(v: unknown, path = '$'): ScanSummaryWire {
   };
 }
 
-function signalsToWire(s: PackageSignals): PackageSignalsWire {
+export function packageSignalsToWire(s: PackageSignals): PackageSignalsWire {
   const p = 'signals';
   return {
     ...s,
@@ -354,7 +354,7 @@ function signalsToWire(s: PackageSignals): PackageSignalsWire {
 /** Canonical event -> JSON-safe wire value (validated; extra fields stripped). */
 export function serializeScanEvent(event: ScanEvent): ScanEventWire {
   if (event.type === 'result') {
-    return eventWire({ ...event, signals: signalsToWire(event.signals) });
+    return eventWire({ ...event, signals: packageSignalsToWire(event.signals) });
   }
   return eventWire(event);
 }
@@ -387,3 +387,13 @@ export function parseScanSummary(value: unknown): ScanSummary {
 /** Names used in the design document. */
 export const parseScanEventWire = parseScanEvent;
 export const parseScanSummaryWire = parseScanSummary;
+/** Validates an unknown wire signals value into canonical PackageSignals (Dates revived). */
+export function parsePackageSignalsWire(value: unknown): PackageSignals {
+  const s = signalsWire(value, 'signals');
+  return {
+    ...s,
+    lastPublishAt: s.lastPublishAt === null ? null : isoToDate(s.lastPublishAt, 'signals.lastPublishAt'),
+    lastCommitAt: s.lastCommitAt === null ? null : isoToDate(s.lastCommitAt, 'signals.lastCommitAt'),
+    fetchedAt: isoToDate(s.fetchedAt, 'signals.fetchedAt'),
+  };
+}

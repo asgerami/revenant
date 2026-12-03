@@ -7,11 +7,13 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest --run --passWithNoTests",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "prisma generate",
+    "test:db": "RUN_DB_TESTS=1 vitest --run --config vitest.db.config.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

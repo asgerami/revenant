@@ -1,0 +1,20 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model CacheEntry {
+  namespace String
+  key       String
+  value     Json
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@id([namespace, key])
+  @@index([expiresAt])
+  @@map("cache_entries")
+}

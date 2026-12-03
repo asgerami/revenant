@@ -1,4 +1,5 @@
 import { normalizeScanInput, scanRepository } from '@revenant/core';
+import { getPersistentCache } from '@/server/db';
 import { createScanStream } from '@/server/scan-stream';
 import { summaryCache, toCachedSummary } from '@/server/summary-cache';
 
@@ -23,7 +24,7 @@ export async function GET(
   const token = process.env.GITHUB_TOKEN || undefined;
   const generator = scanRepository(
     { type: 'github', repo: `${owner}/${repo}` },
-    { githubToken: token, signal: request.signal }
+    { githubToken: token, signal: request.signal, persistentCache: getPersistentCache() }
   );
   const stream = createScanStream(generator, {
     secrets: token ? [token] : [],

@@ -1,5 +1,7 @@
 // Public scanner entry point: input normalization, loading, cancellation wiring.
+import { createGithubContentsCache, createGuardedPersistentCache } from './persistent.js';
 import { fetchPublicRepositoryFiles } from '../sources/github/contents-fetcher.js';
+import type { LayeredCache } from '../cache.js';
 import type { LoadedRepository, ScanEvent, ScanInput, ScanSummary } from '../types.js';
 import { scanLoadedRepository, resolveScannerDeps, type ScanOptions, type ScannerDeps } from './engine.js';
 import { loadLocalRepository, type LoadLocalOptions } from './local-loader.js';
@@ -9,7 +11,7 @@ export interface ScanRepositoryOptions extends ScanOptions {
   /** Test seam for the remote loader. */
   loadGitHubRepository?: (
     repository: { owner: string; repo: string },
-    options: { token?: string; signal?: AbortSignal }
+    options: { token?: string; signal?: AbortSignal; cache?: LayeredCache<string> }
   ) => Promise<LoadedRepository>;
   /** Test seam for the local loader. */
   loadLocalRepository?: (path: string, options: LoadLocalOptions) => Promise<LoadedRepository>;
@@ -41,7 +43,16 @@ export function scanRepository(
         const localDeps: ScannerDeps = resolveScannerDeps(options.deps);
         return yield* scanLoadedRepository(loaded, { ...options, signal: ctl.signal }, localDeps);
       }
-      const loadOptions: { token?: string; signal?: AbortSignal } = { signal: ctl.signal };
+      const loadOptions: { token?: string; signal?: AbortSignal; cache?: ReturnType<typeof createGithubContentsCache> } = {
+        signal: ctl.signal,
+      };
+      if (options.persistentCache) {
+        loadOptions.cache = createGithubContentsCache(createGuardedPersistentCache(
+            options.persistentCache,
+            options.persistentCacheTimeoutMs === undefined ? {} : { timeoutMs: options.persistentCacheTimeoutMs }
+          )
+        );
+      }
       if (options.githubToken) loadOptions.token = options.githubToken;
       const repo = normalized;
       const loaded = await (options.loadGitHubRepository

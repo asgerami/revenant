@@ -1,4 +1,5 @@
 import { scanRepository } from '@revenant/core';
+import { getPersistentCache } from './db';
 import { summaryCache, toCachedSummary, type CachedSummary } from './summary-cache';
 
 /** Runs a scan to completion (bounded) and caches its summary. Returns undefined on failure/timeout. */
@@ -14,7 +15,7 @@ export async function scanToSummary(
   try {
     const gen = scanRepository(
       { type: 'github', repo: `${owner}/${repo}` },
-      { githubToken: process.env.GITHUB_TOKEN || undefined, signal: ctl.signal }
+      { githubToken: process.env.GITHUB_TOKEN || undefined, signal: ctl.signal, persistentCache: getPersistentCache() }
     );
     for (;;) {
       const step = await gen.next();

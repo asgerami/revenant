@@ -1,6 +1,6 @@
 // Source-neutral progressive scanner engine.
 import semver from 'semver';
-import { MemoryCache } from '../cache.js';
+import { MemoryCache, type JsonValue, type PersistentCache } from '../cache.js';
 import { classify as defaultClassify } from '../classifier/index.js';
 import { createLockfileResolver, selectLockfile, type DirectLockfileResolver } from '../lockfile/index.js';
 import { prescribe as defaultPrescribe, createNpmCandidateFetcher, type CandidateFetcher } from '../prescriber/index.js';
@@ -34,6 +34,7 @@ import type {
 } from '../types.js';
 import { createDependencyErrorEvent, createScanWarning, sanitizeScanMessage } from './errors.js';
 import { parsePackageManifest } from './manifest.js';
+import { createGuardedPersistentCache, createPackageSignalsCache, packageSignalsCacheKey } from './persistent.js';
 import {
   AccountingSet,
   AsyncQueue,
@@ -89,9 +90,15 @@ export interface ScanOptions {
   maxBatchesInFlight?: number;
   finalizeConcurrency?: number;
   deps?: Partial<ScannerDeps>;
+  /** Optional JSON store (e.g. Postgres) behind the in-memory aggregate cache. Fail-open and time-bounded. */
+  persistentCache?: PersistentCache<JsonValue>;
+  /** Per-operation bound for the persistent cache (default 1500 ms). */
+  persistentCacheTimeoutMs?: number;
 }
 
 const defaultCache = new MemoryCache<PackageSignals>();
+const timeoutOption = (o: ScanOptions): { timeoutMs?: number } =>
+  o.persistentCacheTimeoutMs === undefined ? {} : { timeoutMs: o.persistentCacheTimeoutMs };
 
 export function resolveScannerDeps(partial: Partial<ScannerDeps> = {}): ScannerDeps {
   return {
@@ -199,6 +206,20 @@ export async function* scanLoadedRepository(
     );
   };
 
+  // Optional persistent layer for aggregate signals (guarded: bounded time, trips on first failure).
+  const signalCache = options.persistentCache
+    ? createPackageSignalsCache(createGuardedPersistentCache(options.persistentCache, timeoutOption(options)))
+    : null;
+  const reportedCacheCodes = new Set<string>();
+  const freshCacheWarnings = (ws: ReadonlyArray<{ code: string; message: string; source: string }>): ScanWarning[] => {
+    const out: ScanWarning[] = [];
+    for (const w of ws) {
+      if (reportedCacheCodes.has(w.code)) continue;
+      reportedCacheCodes.add(w.code);
+      out.push(createScanWarning(w.code as ScanWarning['code'], w.message, 'cache'));
+    }
+    return out;
+  };
   // Shared prescriber collaborators, one per scan.
   let prescribeDeps: PrescribeDeps | null = null;
   const getPrescribeDeps = (): PrescribeDeps => {
@@ -230,8 +251,17 @@ export async function* scanLoadedRepository(
     if (stopped()) return;
     const { dependency } = a;
     if (a.sourceComplete && !a.cached) deps.cache.set(`${dependency.name}@${dependency.resolvedVersion}`, a.signals, now);
-    const verdict = deps.classify(a.signals, now);
     const warnings = [...a.warnings];
+    if (signalCache && a.sourceComplete && !a.cached) {
+      try {
+        const ws = await signalCache.set(packageSignalsCacheKey(dependency.name, dependency.resolvedVersion), a.signals, { now, signal });
+        warnings.push(...freshCacheWarnings(ws));
+      } catch {
+        if (stopped()) return;
+      }
+      if (stopped()) return;
+    }
+    const verdict = deps.classify(a.signals, now);
     let prescriptions: PrescriptionResult;
     try {
       prescriptions = await deps.prescribe(a.signals, now, getPrescribeDeps());
@@ -449,14 +479,20 @@ export async function* scanLoadedRepository(
     }
 
     const cacheKey = (v: string): string => `${input.name}@${v}`;
-    const tryCache = (v: string): boolean => {
-      const hit = deps.cache.get(cacheKey(v), now);
-      if (!hit) return false;
+    const cacheWarnings: ScanWarning[] = [];
+    const tryCache = async (v: string): Promise<boolean> => {
+      let hit = deps.cache.get(cacheKey(v), now);
+      if (!hit && signalCache) {
+        const lookup = await signalCache.get(packageSignalsCacheKey(input.name, v), { now, signal });
+        cacheWarnings.push(...freshCacheWarnings(lookup.warnings));
+        if (lookup.hit) hit = lookup.value;
+      }
+      if (!hit || stopped()) return false;
       const dependency: Dependency = { ...base, resolvedVersion: v };
-      submitFinalize({ dependency, signals: hit, warnings: [...input.warnings], sourceComplete: true, cached: true });
+      submitFinalize({ dependency, signals: hit, warnings: [...input.warnings, ...cacheWarnings], sourceComplete: true, cached: true });
       return true;
     };
-    if (lockVersion !== null && tryCache(lockVersion)) return;
+    if (lockVersion !== null && (await tryCache(lockVersion))) return;
 
     const stage = lockVersion === null ? 'version-resolution' : 'npm';
     const npmFailure = (status: 'not-found' | 'unsupported' | 'error', message: string, retryable: boolean, v?: string): void => {
@@ -482,7 +518,7 @@ export async function* scanLoadedRepository(
         return;
       }
       version = res.version;
-      if (tryCache(version)) return;
+      if (await tryCache(version)) return;
       latestPromise = deps.fetchNpmLatest(input.name, signal);
     }
     const latest = await (latestPromise as Promise<SourceOutcome<NpmLatestMetadata>>);
@@ -493,7 +529,7 @@ export async function* scanLoadedRepository(
     }
     await addReady({
       dependency: { ...base, resolvedVersion: version },
-      warnings: [...input.warnings],
+      warnings: [...input.warnings, ...cacheWarnings],
       npm: combineNpmSignals(meta.value, latest.value, version),
     });
   };

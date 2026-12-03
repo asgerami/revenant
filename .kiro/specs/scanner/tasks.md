@@ -45,7 +45,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - **Property 13: Layered cache is memory-first and time-correct**
     - **Validates: Requirements 11.2, 11.3, 11.9, 11.10**
 
-  - [ ] 1.5 Add the Prisma schema, migration, and web cache adapter
+  - [x] 1.5 Add the Prisma schema, migration, and web cache adapter
     - Add `apps/web/prisma/schema.prisma` and Prisma 7 `prisma.config.ts` with the `CacheEntry` composite key and expiry index from the design; generate the client to an app-local server-only path and check in a migration under `apps/web/prisma/migrations/`.
     - Add server-only Prisma client setup using `@prisma/adapter-pg` and `apps/web/src/server/cache/prisma-cache.ts` implementing `PersistentCache<JsonValue>` through an injected client.
     - Require `DATABASE_URL` when production web composition constructs the adapter; leave core/local/MCP memory-only composition valid.
@@ -196,7 +196,7 @@ Tasks that change public core output also run `pnpm --filter @revenant/core buil
     - Add unit tests for queue close/error, first-arrival timer behavior, pool bounds, duplicate accounting rejection, and summary examples.
     - _Requirements: 7.3, 7.4, 7.9, 10.4, 10.8, 10.9, 10.10, 12.8_
 
-  - [ ] 8.2 Implement the npm lane and aggregate-cache admission
+  - [x] 8.2 Implement the npm lane and aggregate-cache admission
     - Admit canonical dependencies through at most 8 npm package records. For a lock-resolved exact version, check `package-signals-v1` before npm; for a fallback version, fetch metadata, resolve the concrete version, then check the cache before npm latest or other sources. Reuse metadata and enqueue ready records immediately.
     - Skip all source acquisition on a complete lock-resolved aggregate hit; after fallback metadata resolution, skip npm latest and all downstream sources on a complete hit. Encode/store only complete authoritative aggregate records keyed by normalized `name@version`.
     - Add tests for 8/9 records, cache hit source bypass, cache miss, date codec, degraded no-complete-write, persistent warning preservation, and cancellation before admission.

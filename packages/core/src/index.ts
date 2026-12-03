@@ -17,3 +17,14 @@ export type { NormalizedScanInput } from './scanner/input.js';
 export { ScanInputError, ScanLoadingError, ScanManifestError } from './scanner/errors.js';
 export { loadLocalRepository } from './scanner/local-loader.js';
 export { fetchNpmLatest } from './sources/npm/fetcher.js';
+export {
+  createGuardedPersistentCache,
+  createPackageSignalsCache,
+  createGithubContentsCache,
+  packageSignalsCodec,
+  packageSignalsCacheKey,
+  PERSISTENT_CACHE_OP_TIMEOUT_MS,
+  PERSISTENT_CACHE_CONNECT_TIMEOUT_MS,
+  PersistentCacheUnavailableError,
+} from './scanner/persistent.js';
+export { packageSignalsToWire, parsePackageSignalsWire } from './scanner/wire.js';

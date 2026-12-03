@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { LifecycleState, ScanErrorEvent, ScanResultEvent, ScanSummary } from '@revenant/core';
 import {
   averageScore,
+  filterResults,
   initialScanState,
   liveCounts,
   parseRepoInput,
@@ -114,6 +115,22 @@ describe('scanReducer', () => {
     expect(s.events).toHaveLength(0);
   });
 
+  it('turns a malformed summary into a counted terminal failure', () => {
+    const s = run(
+      { type: 'malformed' },
+      {
+        type: 'fatal',
+        fatal: { code: 'invalid-summary', message: 'The scanner sent an unreadable summary.' },
+      }
+    );
+    expect(s.phase).toBe('failed');
+    expect(s.malformedFrames).toBe(1);
+    expect(s.fatal).toEqual({
+      code: 'invalid-summary',
+      message: 'The scanner sent an unreadable summary.',
+    });
+  });
+
   it('counts malformed frames and resets', () => {
     const s = run({ type: 'malformed' }, { type: 'malformed' });
     expect(s.malformedFrames).toBe(2);
@@ -135,9 +152,18 @@ describe('sorting and scoring', () => {
     expect(rs).toEqual(copy);
   });
 
-  it('sorts by downloads with unknown last when descending reversed', () => {
-    expect(sortResults(rs, 'downloads', 'desc').map((r) => r.dependency.name)[0]).toBe('z');
+  it('keeps unknown downloads last in both directions', () => {
+    expect(sortResults(rs, 'downloads', 'desc').map((r) => r.dependency.name)).toEqual(['z', 'd1', 'a', 'd2']);
+    expect(sortResults(rs, 'downloads', 'asc').map((r) => r.dependency.name)).toEqual(['d1', 'z', 'a', 'd2']);
     expect(sortResults(rs, 'name', 'asc').map((r) => r.dependency.name)).toEqual(['a', 'd1', 'd2', 'z']);
+  });
+
+  it('filters stable and at-risk results without mutating input', () => {
+    const copy = [...rs];
+    expect(filterResults(rs, 'at-risk').map((r) => r.dependency.name)).toEqual(['z', 'd2', 'd1']);
+    expect(filterResults(rs, 'stable').map((r) => r.dependency.name)).toEqual(['a']);
+    expect(filterResults(rs, 'all')).toEqual(rs);
+    expect(rs).toEqual(copy);
   });
 
   it('averages scores rounding down', () => {

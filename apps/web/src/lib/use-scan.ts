@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { parseScanEvent, parseScanSummary } from '@revenant/core/wire';
 import { initialScanState, scanReducer, type ScanState } from './scan-reducer';
+import { decodeFatalFrame, INVALID_SUMMARY_FATAL } from './scan-protocol';
 
 const asData = (e: Event): string | null =>
   e instanceof MessageEvent && typeof e.data === 'string' ? e.data : null;
@@ -35,29 +36,22 @@ export function useScan(owner: string, repo: string): { state: ScanState; retry:
     es.addEventListener('result', onEvent);
     es.addEventListener('summary', (e) => {
       const raw = asData(e);
-      if (raw === null) return;
+      if (raw === null) {
+        dispatch({ type: 'malformed' });
+        dispatch({ type: 'fatal', fatal: INVALID_SUMMARY_FATAL });
+        es.close();
+        return;
+      }
       try {
         dispatch({ type: 'summary', summary: parseScanSummary(parseJson(raw)) });
       } catch {
         dispatch({ type: 'malformed' });
+        dispatch({ type: 'fatal', fatal: INVALID_SUMMARY_FATAL });
       }
       es.close();
     });
     es.addEventListener('fatal', (e) => {
-      const raw = asData(e);
-      let fatal = { code: 'unknown', message: 'The scan failed.' };
-      if (raw !== null) {
-        try {
-          const o = parseJson(raw) as { code?: unknown; message?: unknown };
-          fatal = {
-            code: typeof o.code === 'string' ? o.code : fatal.code,
-            message: typeof o.message === 'string' ? o.message : fatal.message,
-          };
-        } catch {
-          dispatch({ type: 'malformed' });
-        }
-      }
-      dispatch({ type: 'fatal', fatal });
+      dispatch({ type: 'fatal', fatal: decodeFatalFrame(asData(e)) });
       es.close();
     });
     // `error` is both the SSE frame name for a failed dependency (a MessageEvent

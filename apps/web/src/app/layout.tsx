@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { BrandMark } from '@/components/brand-mark';
 import './globals.css';
@@ -6,9 +6,34 @@ import './globals.css';
 const GITHUB_REPO = 'https://github.com/asgerami/revenant';
 const MCP_PACKAGE = 'https://www.npmjs.com/package/revenant-mcp';
 
+const DEFAULT_TITLE = 'Revenant — Dependency afterlife intelligence';
+const DESCRIPTION = 'Find stalled, vulnerable, deprecated, and archived npm dependencies, then get a test-verified path to replace them.';
+
 export const metadata: Metadata = {
-  title: 'Revenant — Dependency afterlife intelligence',
-  description: 'Find the dead packages in your codebase and bring your code back to life.',
+  title: {
+    default: DEFAULT_TITLE,
+    template: '%s · Revenant',
+  },
+  description: DESCRIPTION,
+  applicationName: 'Revenant',
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    siteName: 'Revenant',
+    title: DEFAULT_TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: 'summary',
+    title: DEFAULT_TITLE,
+    description: DESCRIPTION,
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#07080f',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }): React.ReactElement {

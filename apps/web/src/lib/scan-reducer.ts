@@ -105,6 +105,21 @@ export function sortWorstFirst(rs: readonly ScanResultEvent[]): ScanResultEvent[
   );
 }
 
+export type RiskFilter = 'all' | 'at-risk' | 'stable';
+
+export function matchesRiskFilter(result: ScanResultEvent, filter: RiskFilter): boolean {
+  if (filter === 'all') return true;
+  const stable = result.verdict.state === 'ALIVE' || result.verdict.state === 'DORMANT';
+  return filter === 'stable' ? stable : !stable;
+}
+
+export function filterResults(
+  rs: readonly ScanResultEvent[],
+  filter: RiskFilter
+): ScanResultEvent[] {
+  return rs.filter((result) => matchesRiskFilter(result, filter));
+}
+
 export type SortKey = 'name' | 'state' | 'score' | 'downloads';
 export type SortDir = 'asc' | 'desc';
 
@@ -122,11 +137,21 @@ export function sortResults(
         return LIFECYCLE_STYLE[a.verdict.state].severity - LIFECYCLE_STYLE[b.verdict.state].severity;
       case 'score':
         return a.verdict.score - b.verdict.score;
-      case 'downloads':
-        return (a.signals.weeklyDownloads ?? -1) - (b.signals.weeklyDownloads ?? -1);
+      case 'downloads': {
+        const aDownloads = a.signals.weeklyDownloads;
+        const bDownloads = b.signals.weeklyDownloads;
+        if (aDownloads === null && bDownloads === null) return 0;
+        if (aDownloads === null) return 1;
+        if (bDownloads === null) return -1;
+        return sign * (aDownloads - bDownloads);
+      }
     }
   };
-  return [...rs].sort((a, b) => sign * cmp(a, b) || a.dependency.name.localeCompare(b.dependency.name));
+  return [...rs].sort((a, b) => {
+    const comparison = cmp(a, b);
+    const directed = key === 'downloads' ? comparison : sign * comparison;
+    return directed || a.dependency.name.localeCompare(b.dependency.name);
+  });
 }
 
 /** Parses 'owner/repo' or a github.com URL. Returns null if it is not recognisable. */

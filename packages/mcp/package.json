@@ -4,16 +4,16 @@
   "description": "MCP server for Revenant - scan, classify, prescribe, and verify package lifecycle states",
   "type": "module",
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "bin": {
     "revenant-mcp": "./dist/index.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc --noEmit && node build.mjs",
     "test": "vitest --run --passWithNoTests",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "prepublishOnly": "pnpm run build && pnpm run test"
   },
   "keywords": [
     "mcp",
@@ -23,10 +23,14 @@
     "npm"
   ],
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
-    "@revenant/core": "workspace:*"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "module-replacements": "3.4.0",
+    "semver": "7.8.6",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@revenant/core": "workspace:*",
+    "esbuild": "0.28.2",
     "@types/node": "^20.11.0",
     "@typescript-eslint/eslint-plugin": "^7.0.0",
     "@typescript-eslint/parser": "^7.0.0",
@@ -34,5 +38,19 @@
     "fast-check": "^4.10.2",
     "typescript": "^5.3.3",
     "vitest": "^5.0.5"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.10.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asgerami/revenant.git",
+    "directory": "packages/mcp"
   }
 }

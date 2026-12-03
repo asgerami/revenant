@@ -147,4 +147,16 @@ I did not create custom agents; there is no `.kiro/agents/` folder. Kiro's built
 
 ## Resurrection rehearsal
 
-[Amir: after running "resurrect my dead dependencies" in Kiro on a project that depends on `request`, record the result here: the package, the replacement, files changed, and tests before and after from `RESURRECTION.md`.]
+On December 3, Kiro rehearsed the `resurrect` skill on [`resurrect-me`](demo-script.md), a small API client built on `request@2.88.2` with 9 tests against a local server. It followed the skill step by step, calling `revenant-mcp` 0.1.1 over stdio:
+
+1. **Baseline.** `verify_migration` passed 9 tests with 0 failures, in 729 ms.
+2. **Verdict.** `scan_repo` classified `request@2.88.2` as ZOMBIE, 5/100. It is deprecated, has an unfixed `GHSA-p8p7-x288-28g6`, and still gets 13,031,180 downloads a week.
+3. **Replacement.** `get_replacements` ranked native `fetch` first, then `ofetch` and `ky`, both ALIVE.
+4. **Call sites.** `find_usages` found exactly two: `src/github.js:3` and `src/health.js:3`.
+5. **Migration.** Both files moved to `fetch` on the branch `revenant/request-to-fetch`, and `npm uninstall request` took `node_modules` from 47 packages to 0.
+6. **Verify again.** `verify_migration` passed 9 tests with 0 failures, in 928 ms. The tests were not changed.
+7. **Record.** Kiro wrote `RESURRECTION.md` and committed on the branch. Nothing was pushed.
+
+The rehearsal found one real bug: `verify_migration` did not read test counts from Node's built-in `node --test` runner. Version 0.1.1 fixes it.
+
+[Amir: add the run from the Kiro IDE with the power installed, the one in the video.]

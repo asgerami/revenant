@@ -35,6 +35,27 @@ const SHARE_IMAGE = {
   alt: 'A moonlit Revenant cemetery: a living tree, a mossy stone, a cracked stone, a skull tombstone and a zombie rising.',
 };
 
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Revenant',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Web, Linux, macOS, Windows',
+  url: PRODUCTION_URL,
+  codeRepository: GITHUB_REPO,
+  downloadUrl: MCP_PACKAGE,
+  license: 'https://opensource.org/license/mit',
+  description: DESCRIPTION,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  featureList: [
+    'Detect deprecated, archived and abandoned npm dependencies',
+    'Classify packages as ALIVE, DORMANT, DYING, DEAD or ZOMBIE',
+    'Prescribe maintained replacements and native APIs',
+    'Migrate code through a Kiro power with tests before and after',
+    'Expose scan, classify, replacement, usage and verification tools over MCP',
+  ],
+};
+
 export const metadata: Metadata = {
   metadataBase: appUrl(),
   title: {
@@ -43,6 +64,22 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   applicationName: 'Revenant',
+  authors: [{ name: 'Amir Aman Abeti', url: GITHUB_REPO }],
+  creator: 'Amir Aman Abeti',
+  category: 'developer tools',
+  keywords: [
+    'dead dependencies',
+    'deprecated npm packages',
+    'dependency health',
+    'dependency migration',
+    'Kiro power',
+    'Model Context Protocol',
+    'MCP server',
+    'OSV',
+    'npm security',
+  ],
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -69,6 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }):
   return (
     <html lang="en">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
         <a href="#main" className="sr-skip">Skip to content</a>
         <header className="site-header">
           <div className="site-shell header-inner">

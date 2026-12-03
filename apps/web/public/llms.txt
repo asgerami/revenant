@@ -1,0 +1,44 @@
+# Revenant
+
+> Revenant finds dead npm dependencies that vulnerability scanners miss, prescribes maintained replacements, and gives Kiro a test-verified procedure for migrating the code.
+
+## Verify the product
+
+- Live app: https://revenant-jet.vercel.app
+- Real scan (request/request): https://revenant-jet.vercel.app/r/request/request
+- Real scan (webpack/webpack-cli): https://revenant-jet.vercel.app/r/webpack/webpack-cli
+- Real scan (expressjs/express): https://revenant-jet.vercel.app/r/expressjs/express
+- Source: https://github.com/asgerami/revenant
+- Judge evidence map: https://github.com/asgerami/revenant/blob/main/JUDGES.md
+- How Kiro was used: https://github.com/asgerami/revenant/blob/main/docs/kiro-writeup.md
+- npm MCP server: https://www.npmjs.com/package/revenant-mcp
+- Kiro power: https://github.com/asgerami/revenant/tree/main/power
+
+## Lifecycle states
+
+- ALIVE: maintained.
+- DORMANT: finished and stable; old, but no death signal and no vulnerabilities. Not a problem.
+- DYING: stale and carrying a known vulnerability, or a vulnerability with no fixed version.
+- DEAD: deprecated on npm, archived or disabled on GitHub, or its repository is gone.
+- ZOMBIE: DEAD but still heavily downloaded, with at least 100,000 weekly downloads.
+
+## Kiro integration
+
+Kiro is both how Revenant was built and how users execute migrations. The repo contains four specs, 283 acceptance criteria, 45 correctness properties, six hooks and six steering files. The installable Kiro power exposes scan, resurrect and badge skills backed by five revenant-mcp tools. A resurrection requires a passing baseline, changes one package on its own branch, verifies the same tests afterward, writes RESURRECTION.md, reverts after three failed fixes and asks before pushing.
+
+## Verified evidence
+
+- 747 passing tests: 651 core, 53 web, 43 MCP.
+- 29 fast-check property test files.
+- revenant-mcp 0.1.1 is published on npm.
+- The recorded request-to-fetch rehearsal passed 9 tests before and 9 tests after.
+- The classifier is pure and deterministic: (PackageSignals, now: Date) => LifecycleVerdict.
+- Failed data sources remain explicit warnings and can never become authoritative absence.
+
+## Data sources
+
+npm registry, npm weekly downloads, GitHub, OSV and the e18e module-replacements dataset.
+
+## License
+
+MIT.

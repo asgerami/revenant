@@ -5,7 +5,7 @@
   "type": "module",
   "main": "./dist/index.js",
   "bin": {
-    "revenant-mcp": "./dist/index.js"
+    "revenant-mcp": "dist/index.js"
   },
   "scripts": {
     "build": "tsc --noEmit && node build.mjs",

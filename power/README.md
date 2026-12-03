@@ -4,6 +4,24 @@ Revenant finds the dead packages in your codebase and walks an agent through rep
 
 Most dead packages have no CVE, so vulnerability scanners miss them. Revenant classifies each direct dependency as ALIVE, DORMANT, DYING, DEAD or ZOMBIE. DORMANT means old but finished and stable. That is not a problem and Revenant does not ask you to migrate it.
 
+![Revenant lifecycle states: alive, dormant, dying, dead and zombie](../docs/images/lifecycle-states.jpg)
+
+## Verified resurrection
+
+The submitted Kiro rehearsal used a real project on `request@2.88.2`:
+
+| Step | Result |
+|---|---|
+| Baseline | 9 tests passed, 0 failed |
+| Scan | ZOMBIE, 5/100; deprecated, unfixed vulnerability, about 13 million weekly downloads |
+| Prescription | Native `fetch` first; `ofetch` and `ky` as maintained package alternatives |
+| Usage search | Two call sites found |
+| Migration | Both files moved to `fetch`; `request` removed |
+| Verification | The same 9 tests passed, 0 failed |
+| Safety | Work committed on `revenant/request-to-fetch`; nothing pushed |
+
+Read the full [judge evidence map](../JUDGES.md) and [Kiro build write-up](../docs/kiro-writeup.md).
+
 ## Install
 
 This power follows the [Agent Plugins](https://kiro.dev/docs/powers/create/) format.

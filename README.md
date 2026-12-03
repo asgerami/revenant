@@ -1,13 +1,27 @@
 # Revenant
 
 [![npm](https://img.shields.io/npm/v/revenant-mcp?label=revenant-mcp)](https://www.npmjs.com/package/revenant-mcp)
+[![Tests: 747 passing](https://img.shields.io/badge/tests-747%20passing-73f5b2)](#development)
+[![Live app](https://img.shields.io/website?url=https%3A%2F%2Frevenant-jet.vercel.app&label=live%20app)](https://revenant-jet.vercel.app)
+[![Kiro power](https://img.shields.io/badge/Kiro-Revenant%20power-927fa5)](power/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Revenant finds the dead packages in your codebase and brings your code back to life.**
 
-**Live:** [revenant-jet.vercel.app](https://revenant-jet.vercel.app) · **Try it:** [request/request](https://revenant-jet.vercel.app/r/request/request) · [webpack/webpack-cli](https://revenant-jet.vercel.app/r/webpack/webpack-cli) · [expressjs/express](https://revenant-jet.vercel.app/r/expressjs/express)
+**Live:** [revenant-jet.vercel.app](https://revenant-jet.vercel.app) · **Try it:** [request/request](https://revenant-jet.vercel.app/r/request/request) · [webpack/webpack-cli](https://revenant-jet.vercel.app/r/webpack/webpack-cli) · [expressjs/express](https://revenant-jet.vercel.app/r/expressjs/express) · **Judges:** [evidence map](JUDGES.md)
 
 ![Revenant landing page: a moonlit cemetery with five illustrated plots](docs/images/landing.jpg)
+
+## Submission at a glance
+
+| What judges can verify | Evidence |
+|---|---|
+| **Working product** | The [live web app](https://revenant-jet.vercel.app) streams real scans; [`revenant-mcp@0.1.1`](https://www.npmjs.com/package/revenant-mcp) runs from npm; the [Kiro power](power/) installs from this repo. |
+| **The missing layer** | Vulnerability tools find CVEs. Revenant finds deprecated, archived and abandoned packages that often have no CVE, then prescribes the migration path. |
+| **Kiro is part of the product** | Kiro uses five MCP tools and three power skills to scan, find usages, migrate one dependency, verify tests, document the proof and ask before pushing. |
+| **Kiro built it** | Four committed specs, 283 acceptance criteria, 45 correctness properties, six hooks and six steering files. See [How Kiro was used](docs/kiro-writeup.md). |
+| **Proof, not promises** | 747 passing tests, including 29 fast-check property files. The recorded rehearsal passed 9 tests before and after replacing `request` with native `fetch`. |
+| **Safe by default** | Red baseline stops the migration; one package per branch; no unknown install scripts without approval; three failed fixes trigger a revert; no push without confirmation. |
 
 Nearly half of production dependencies are stalled or end-of-life, and most of them have no CVE, so `npm audit` and other vulnerability scanners never flag them. Tools that detect dead packages already exist. None of them do the hard part: moving your code off the dead package and proving nothing broke.
 
@@ -29,6 +43,8 @@ Revenant does both:
 
 Each package also gets a 0–100 health score, a one-line epitaph, and the reasons behind its verdict. The classifier is a pure function of `(signals, now)`, so the same evidence always gives the same answer. Age alone never makes a package a problem.
 
+![All five lifecycle states: alive, dormant, dying, dead and zombie](docs/images/lifecycle-states.jpg)
+
 ## Three ways to use it
 
 ### 1. Web: scan any public GitHub repo
@@ -38,6 +54,10 @@ Paste a repo URL at [revenant-jet.vercel.app](https://revenant-jet.vercel.app). 
 ![The request/request graveyard: health score 74, 7 zombies](docs/images/graveyard.jpg)
 
 ![Evidence drawer for har-validator: ZOMBIE, deprecated, 12.9 million weekly downloads](docs/images/evidence.jpg)
+
+<p align="center">
+  <img src="docs/images/mobile-evidence.jpg" width="320" alt="Revenant evidence drawer at 375 pixels wide, showing responsive raw signal rows" />
+</p>
 
 Every results page gives you a README badge that links back to it:
 
